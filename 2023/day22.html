@@ -140,7 +140,7 @@
         for (let block of blocks) {
           while (canDrop(block, blocks)) {
             drop(block);
-            await sleep(1000);
+            await sleep(1);
             renderer.render(scene, camera);
           }
         }
