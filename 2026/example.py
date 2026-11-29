@@ -1,7 +1,6 @@
 import os
 import time
 import sys
-import math
 import pygame as pg
 
 
@@ -27,8 +26,11 @@ def main():
         "pos": [0, 0],
         "vel": [100, 200],
         "surface": text_surface,
-        "rect": text_surface.get_rect()
+        "rect": text_surface.get_rect(),
+        "animate": True
     }
+
+    circle_text_surface = font.render("15", False, "white")
 
     while True:
         dt = clock.tick() / 1000
@@ -54,12 +56,23 @@ def main():
                     print("left arrow release")
                 elif event.key == pg.K_RIGHT:
                     print("right arrow release")
+                elif event.key == pg.K_SPACE:
+                    text["animate"] = not text["animate"]
 
         screen.fill("purple")
+
+        pg.draw.line(screen, (240, 230, 220), (75, 75),
+                     (screen.width/2, screen.height/2), 4)
+        pg.draw.rect(screen, (0, 255, 0), (50, 50, 100, 100), 0, 20)
+        circle_rect = pg.draw.circle(screen, (50, 50, 50),
+                       (screen.width/2, screen.height/2), 42)
+        screen.blit(circle_text_surface, (circle_rect.centerx - circle_text_surface.width / 2, circle_rect.centery - circle_text_surface.height / 2))
+
         screen.blit(text["surface"], text["pos"])
-        text["pos"][0] += text["vel"][0] * dt
-        text["pos"][1] += text["vel"][1] * dt
-        bounce(text, screen_size)
+        if text["animate"]:
+            text["pos"][0] += text["vel"][0] * dt
+            text["pos"][1] += text["vel"][1] * dt
+            bounce(text, screen_size)
 
         pg.display.flip()
 
