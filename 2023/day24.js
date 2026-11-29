@@ -50,6 +50,9 @@ for (let i = 0; i < lines.length - 1; i++) {
 
 console.log(`Part 1: ${total}`);
 
+// independently determine x/dx, y/dy, z/dz
+
+
 console.timeEnd();
 
 function getIntersection(l1, l2) {
