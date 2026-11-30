@@ -32,12 +32,14 @@ def main():
 
     circle_text_surface = font.render("15", False, "white")
 
-    while True:
+    running = True
+
+    while running:
         dt = clock.tick() / 1000
 
         for event in pg.event.get():
             if event.type == pg.QUIT:
-                sys.exit()
+                running = False
             elif event.type == pg.KEYDOWN:
                 if event.key == pg.K_UP:
                     print("up arrow pressed")
@@ -75,6 +77,8 @@ def main():
             bounce(text, screen_size)
 
         pg.display.flip()
+    
+    pg.quit()
 
 
 def bounce(text, screen_size):

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2021 Day 23</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgb(30, 30, 30);
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script type="module">
+      let infile = "day23.txt";
+
+      let canvas = document.querySelector("canvas");
+      let ctx = canvas.getContext("2d");
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      canvas.width = width * window.devicePixelRatio;
+      canvas.height = height * window.devicePixelRatio;
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      let res = await fetch(`inputs/${infile}`);
+      let text = await res.text();
+      let grid = text.split("\n").map((row) => row.split(""));
+      let cellSize = width / grid[0].length;
+
+      let amphipods = [];
+      for (let i = 0; i < grid.length; i++) {
+        for (let j = 0; j < grid[0].length; j++) {
+          let char = grid[i][j];
+          if ("ABCD".includes(char)) {
+            amphipods.push({
+              type: char,
+              pos: { x: j * cellSize, y: i * cellSize },
+              hovered: false,
+            });
+          }
+        }
+      }
+
+      let mouse = { x: 0, y: 0, row: 0, col: 0 };
+
+      canvas.addEventListener("mousedown", (evt) => {
+        for (let amphipod of amphipods) {
+          let hovered = amphipods.find((amphipod) => amphipod.hovered);
+          if (hovered) {
+            hovered.selected = true;
+            hovered.offset = {
+              x: hovered.pos.x - mouse.x,
+              y: hovered.pos.y - mouse.y,
+            };
+          }
+        }
+      });
+
+      canvas.addEventListener("mousemove", (evt) => {
+        mouse.x = evt.clientX;
+        mouse.y = evt.clientY;
+        mouse.row = Math.floor(mouse.y / cellSize);
+        mouse.col = Math.floor(mouse.x / cellSize);
+
+        let selected = amphipods.find((amphipod) => amphipod.selected);
+        if (selected) {
+          selected.pos.x = mouse.x + selected.offset.x;
+          selected.pos.y = mouse.y + selected.offset.y;
+        }
+      });
+
+      canvas.addEventListener("mouseup", (evt) => {
+        amphipods.forEach((amphipod) => (amphipod.selected = false));
+      });
+
+      loop(0);
+
+      function loop(timestamp) {
+        if (!amphipods.some((amphipod) => amphipod.selected)) {
+          for (let amphipod of amphipods) {
+            if (
+              mouse.x > amphipod.pos.x &&
+              mouse.x < amphipod.pos.x + cellSize &&
+              mouse.y > amphipod.pos.y &&
+              mouse.y < amphipod.pos.y + cellSize
+            ) {
+              amphipod.hovered = true;
+            } else {
+              amphipod.hovered = false;
+            }
+          }
+        }
+
+        ctx.strokeStyle = 'black';
+        for (let i = 0; i < grid.length; i++) {
+          for (let j = 0; j < grid[0].length; j++) {
+            let char = grid[i][j];
+            if (char === "#") {
+              ctx.fillStyle = "green";
+            } else if (char === " ") {
+              ctx.fillStyle = "black";
+            } else {
+              ctx.fillStyle = "rgb(200, 200, 200)";
+            }
+            ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+            ctx.strokeRect(j * cellSize, i * cellSize, cellSize, cellSize);
+          }
+        }
+        for (let amphipod of amphipods) {
+          ctx.fillStyle = amphipod.selected
+            ? "darkorange"
+            : amphipod.hovered
+              ? "goldenrod"
+              : "slategrey";
+          ctx.fillRect(amphipod.pos.x, amphipod.pos.y, cellSize, cellSize);
+          ctx.fillStyle = "white";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold 48px monospace";
+          ctx.fillText(
+            amphipod.type,
+            amphipod.pos.x + cellSize / 2,
+            amphipod.pos.y + cellSize / 2,
+          );
+        }
+
+        requestAnimationFrame(loop);
+      }
+    </script>
+  </body>
+</html>
