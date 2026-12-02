@@ -1,12 +1,9 @@
-import os
 import time
+from input_helpers import readlines
 
 def main():
     filename = 'day01.txt'
-    path = os.path.join(os.path.dirname(__file__), 'inputs', filename)
-    infile = open(path, 'r')
-    lines = infile.read().splitlines()
-    infile.close()
+    lines = readlines(filename)
 
 if __name__ == "__main__":
     start = time.time()

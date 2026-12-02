@@ -1,11 +1,17 @@
 import fs from "fs";
-import path from "path";
+import path from "node:path";
 
 export function getInput(filename) {
   const baseDir = path.dirname(process.argv[1]);
   return fs.readFileSync(path.join(baseDir, "inputs", filename), {
     encoding: "utf-8",
   });
+}
+
+export function readlines(filename) {
+  return fs
+    .readFileSync(path.join(import.meta.dirname, "inputs", filename), "utf-8")
+    .split("\n");
 }
 
 export function getAllPermutations(list) {

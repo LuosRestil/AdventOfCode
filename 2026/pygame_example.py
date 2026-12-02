@@ -1,7 +1,7 @@
 import os
 import time
 import sys
-import pygame as pg
+import pygame
 
 
 def main():
@@ -13,13 +13,14 @@ def main():
 
     print(lines)
 
-    pg.init()
+    pygame.init()
     screen_size = (1200, 800)
-    screen = pg.display.set_mode(size=screen_size, vsync=1, flags=pg.SCALED)
-    pg.display.set_caption("Day 01")
-    clock = pg.time.Clock()
+    screen = pygame.display.set_mode(
+        size=screen_size, vsync=1, flags=pygame.SCALED)
+    pygame.display.set_caption("Day 01")
+    clock = pygame.time.Clock()
 
-    font = pg.font.Font(None, 36)
+    font = pygame.font.Font(None, 36)
     text_surface = font.render(
         "Here's some text", True, (0, 255, 255), (255, 0, 0))
     text = {
@@ -37,38 +38,56 @@ def main():
     while running:
         dt = clock.tick() / 1000
 
-        for event in pg.event.get():
-            if event.type == pg.QUIT:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
                 running = False
-            elif event.type == pg.KEYDOWN:
-                if event.key == pg.K_UP:
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP:
                     print("up arrow pressed")
-                elif event.key == pg.K_DOWN:
+                elif event.key == pygame.K_DOWN:
                     print("down arrow pressed")
-                elif event.key == pg.K_LEFT:
+                elif event.key == pygame.K_LEFT:
                     print("left arrow pressed")
-                elif event.key == pg.K_RIGHT:
+                elif event.key == pygame.K_RIGHT:
                     print("right arrow pressed")
-            elif event.type == pg.KEYUP:
-                if event.key == pg.K_UP:
+            elif event.type == pygame.KEYUP:
+                if event.key == pygame.K_UP:
                     print("up arrow release")
-                elif event.key == pg.K_DOWN:
+                elif event.key == pygame.K_DOWN:
                     print("down arrow release")
-                elif event.key == pg.K_LEFT:
+                elif event.key == pygame.K_LEFT:
                     print("left arrow release")
-                elif event.key == pg.K_RIGHT:
+                elif event.key == pygame.K_RIGHT:
                     print("right arrow release")
-                elif event.key == pg.K_SPACE:
+                elif event.key == pygame.K_SPACE:
                     text["animate"] = not text["animate"]
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                print(f"clicked at {event.pos}")
+            elif event.type == pygame.MOUSEMOTION:
+                # print('moving')
+                pass
+            elif event.type == pygame.MOUSEBUTTONUP:
+                print(f"released at {event.pos}")
 
         screen.fill("purple")
 
-        pg.draw.line(screen, (240, 230, 220), (75, 75),
-                     (screen.width/2, screen.height/2), 4)
-        pg.draw.rect(screen, (0, 255, 0), (50, 50, 100, 100), 0, 20)
-        circle_rect = pg.draw.circle(screen, (50, 50, 50),
-                       (screen.width/2, screen.height/2), 42)
-        screen.blit(circle_text_surface, (circle_rect.centerx - circle_text_surface.width / 2, circle_rect.centery - circle_text_surface.height / 2))
+        dim = 10
+        cell_size = min(screen.width / dim, screen.height/ dim)
+        size = cell_size * dim
+        for row in range(dim):
+            for col in range(dim):
+                x = col * cell_size + (screen.width - size) / 2
+                y = row * cell_size + (screen.height - size) / 2
+                pygame.draw.rect(
+                    screen, (0, 0, 0), (x, y, cell_size, cell_size), 1)
+
+        pygame.draw.line(screen, (240, 230, 220), (75, 75),
+                         (screen.width/2, screen.height/2), 4)
+        pygame.draw.rect(screen, (0, 255, 0), (50, 50, 100, 100), 0, 20)
+        circle_rect = pygame.draw.circle(screen, (50, 50, 50),
+                                         (screen.width/2, screen.height/2), 42)
+        screen.blit(circle_text_surface, (circle_rect.centerx - circle_text_surface.width /
+                    2, circle_rect.centery - circle_text_surface.height / 2))
 
         screen.blit(text["surface"], text["pos"])
         if text["animate"]:
@@ -76,9 +95,9 @@ def main():
             text["pos"][1] += text["vel"][1] * dt
             bounce(text, screen_size)
 
-        pg.display.flip()
-    
-    pg.quit()
+        pygame.display.flip()
+
+    pygame.quit()
 
 
 def bounce(text, screen_size):
