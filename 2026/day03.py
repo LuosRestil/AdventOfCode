@@ -4,13 +4,12 @@ from input_helpers import readlines
 
 def main():
     filename = 'day03.txt'
-    lines = readlines(filename)
-    grid = lines
+    grid = readlines(filename)
 
     straight = 0
     angled = 0
-    for row in range(len(lines) - 1):
-        for col in range(len(lines[0]) - 1):
+    for row in range(len(grid) - 1):
+        for col in range(len(grid[0]) - 1):
             char = grid[row][col]
             if char != '#':
                 continue
