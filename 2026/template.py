@@ -2,7 +2,7 @@ import time
 from input_helpers import readlines
 
 def main():
-    filename = 'day01.txt'
+    filename = 'day03.txt'
     lines = readlines(filename)
 
 if __name__ == "__main__":
