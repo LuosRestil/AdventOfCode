@@ -3,7 +3,7 @@ from input_helpers import readlines
 
 
 def main():
-    filename = 'day09.txt'
+    filename = 'day09sample1.txt'
     lines = readlines(filename)
     grid = [list(line) for line in lines]
 
@@ -39,7 +39,11 @@ def main():
 
     print(f'Part 1: {get_time(grid, base_times)}')
 
-    solved = solve(grid, 0, 0, dir_map, hash_count)
+    # solved = solve(grid, 0, 0, dir_map, hash_count)
+    # if not solved:
+    #     raise Exception('grid not solved')
+
+    solved = solve_iter(grid, dir_map, hash_count)
     if not solved:
         raise Exception('grid not solved')
 
@@ -51,10 +55,44 @@ def solve_iter(grid, dir_map, hash_count):
     for i in range(len(grid)):
         for j in range(len(grid[0])):
             if grid[i][j] == '.':
-                first_unsolved = {'row': i, 'col': j, 'possibles': get_valid_pieces(grid, i, j, dir_map)}
+                first_unsolved = [i, j, get_valid_pieces(grid, i, j, dir_map)]
+                break
+        if first_unsolved != None: break
+    if first_unsolved == None:
+        raise Exception("oh god oh fuck")
     stack = [first_unsolved]
     while len(stack) > 0:
         curr = stack.pop()
+        row = curr[0]
+        col = curr[1]
+        possibles = curr[2]
+        if row == len(grid) - 1 and col == len(grid[0]):
+            if is_continuous(grid, dir_map, hash_count):
+                return True
+            else:
+                continue
+        if len(possibles) == 0:
+            grid[row][col] = '.'
+            continue
+        else:
+            grid[row][col] = possibles.pop()
+            stack.append(curr)
+            # move forward until we hit the next available or the end
+            while grid[row][col] != '.':
+                col += 1
+                if col == len(grid[0]):
+                    if row == len(grid) - 1:
+                        stack.append([row, col, set()])
+                        continue
+                    else:
+                        col = 0
+                        row += 1
+                print(row, col)
+            stack.append([row, col, get_valid_pieces(grid, row, col, dir_map)])
+    return False
+    
+                
+        
         
 
 
