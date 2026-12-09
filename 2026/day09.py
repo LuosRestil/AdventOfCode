@@ -47,16 +47,14 @@ def main():
 
     
 def solve_iter(grid, dir_map, hash_count):
-    # TODO  stack and loop
-    possibles = set(['|', '-', 'F', 'L', 'J', '7']) 
     first_unsolved = None
     for i in range(len(grid)):
         for j in range(len(grid[0])):
             if grid[i][j] == '.':
-                first_unsolved = {i, j, }
-    stack = [{'row': 0, 'col': 0}]
+                first_unsolved = {'row': i, 'col': j, 'possibles': get_valid_pieces(grid, i, j, dir_map)}
+    stack = [first_unsolved]
     while len(stack) > 0:
-    pass
+        curr = stack.pop()
         
 
 
