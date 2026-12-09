@@ -3,7 +3,7 @@ from input_helpers import readlines
 
 
 def main():
-    filename = 'day09sample1.txt'
+    filename = 'day09.txt'
     lines = readlines(filename)
     grid = [list(line) for line in lines]
 
@@ -83,11 +83,11 @@ def solve_iter(grid, dir_map, hash_count):
                 if col == len(grid[0]):
                     if row == len(grid) - 1:
                         stack.append([row, col, set()])
-                        continue
+                        break
                     else:
                         col = 0
                         row += 1
-                print(row, col, len(grid), len(grid[len(grid[0]) - 1]))
+                # print(row, col, len(grid), len(grid[len(grid[0]) - 1]))
             stack.append([row, col, get_valid_pieces(grid, row, col, dir_map)])
     return False
     
