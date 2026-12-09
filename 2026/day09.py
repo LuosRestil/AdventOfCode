@@ -87,7 +87,7 @@ def solve_iter(grid, dir_map, hash_count):
                     else:
                         col = 0
                         row += 1
-                print(row, col)
+                print(row, col, len(grid), len(grid[len(grid[0]) - 1]))
             stack.append([row, col, get_valid_pieces(grid, row, col, dir_map)])
     return False
     
