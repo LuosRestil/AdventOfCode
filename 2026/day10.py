@@ -1,11 +1,10 @@
 import time
 import os
-import copy
 from collections import deque
 
 
 def main():
-    filename = 'day10sample.txt'
+    filename = 'day10.txt'
     path = os.path.join(os.path.dirname(__file__), 'inputs', filename)
     infile = open(path, 'r')
     text = infile.read()
@@ -14,7 +13,7 @@ def main():
 
     regions = []
     p1_ans = 1
-    for i, region_grid in enumerate(region_grids):
+    for region_grid in region_grids:
         dists = {}  # map of distance to shelter for all positions
         bots = []
         dests = []
@@ -26,7 +25,7 @@ def main():
                     (cost, dest) = bfs(pos, region_grid)
                     dists[pos] = cost
                     if char == '@':
-                        bots.append(pos) 
+                        bots.append(pos)
                         dests.append(dest)
         total = sum(dists[bot] for bot in bots)
         p1_ans *= total
@@ -58,23 +57,27 @@ def a_star(region, dirs) -> int:
     end = region['dests']
     dists = region['dists']
 
-    open_set = {start_pos: 0}  # position: cost
+    open_set = {start_pos: {'cost': 0, 'heuristic': get_max_robot_dist(
+        start_pos, dists)}}  # position: cost
     closed_set = set()
 
     while len(open_set) > 0:
         winner_pos = None
         winner_total = float('inf')
+        winner_heuristic = float('inf')
         for pos in open_set:
-            heuristic = get_max_robot_dist(pos, dists)
-            total = heuristic + open_set[pos]
-            if total < winner_total:
-                winner_total = total
+            candidate = open_set[pos]
+            total = candidate['cost'] + candidate['heuristic']
+            if total < winner_total or (total == winner_total and candidate['heuristic'] < winner_heuristic):
                 winner_pos = pos
+                winner_total = total
+                winner_heuristic = candidate['heuristic']
         if winner_pos == None:
             raise Exception('oh god oh no')
 
         pos = winner_pos
-        cost = open_set.pop(winner_pos)
+        elem = open_set.pop(winner_pos)
+        cost = elem['cost']
         next_cost = cost + 1
 
         if pos == end:
@@ -85,8 +88,10 @@ def a_star(region, dirs) -> int:
             neighbor_list: list[int] = []
             for i in range(0, len(pos), 2):
                 bot_pos = (pos[i], pos[i + 1])
-                next_pos = (bot_pos[0] + direction[0], bot_pos[1] + direction[1])
-                to_append = bot_pos if grid[next_pos[0]][next_pos[1]] == '#' else next_pos
+                next_pos = (bot_pos[0] + direction[0],
+                            bot_pos[1] + direction[1])
+                to_append = bot_pos if grid[next_pos[0]
+                                            ][next_pos[1]] == '#' else next_pos
                 neighbor_list.append(to_append[0])
                 neighbor_list.append(to_append[1])
             neighbor = tuple(neighbor_list)
@@ -94,10 +99,10 @@ def a_star(region, dirs) -> int:
                 continue
             existing = open_set.get(neighbor, None)
             if existing != None:
-                if next_cost < existing:
-                    open_set[neighbor] = next_cost
+                if next_cost < existing['cost']:
+                    open_set[neighbor]['cost'] = next_cost
             else:
-                open_set[neighbor] = next_cost
+                open_set[neighbor] = {'cost': next_cost, 'heuristic': get_max_robot_dist(neighbor, dists)}
     return -1
 
 
