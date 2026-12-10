@@ -39,91 +39,40 @@ def main():
 
     print(f'Part 1: {get_time(grid, base_times)}')
 
-    # solved = solve(grid, 0, 0, dir_map, hash_count)
-    # if not solved:
-    #     raise Exception('grid not solved')
+    for row in grid:
+        print(''.join(row))
 
-    solved = solve_iter(grid, dir_map, hash_count)
-    if not solved:
-        raise Exception('grid not solved')
+    # TODO look through the grid to try and eliminate more options for '.' spaces
+    # for example, (1, 139) can't be a J, because if it is, its neighbor must be a -, which creates a cycle
+    # maybe for each '.', we pick one of the available options,
+    # then see if the next piece has only one option, and see if doing that creates a cycle
+    # if it does, we can eliminate that option from the initial space, potentially leaving only one option
+    # once we've made a pass like this, rerun the fill algorithm from part 1
 
-    print(f'Part 2: {get_time(grid, base_times)}')
-
-    
-def solve_iter(grid, dir_map, hash_count):
-    first_unsolved = None
-    for i in range(len(grid)):
-        for j in range(len(grid[0])):
-            if grid[i][j] == '.':
-                first_unsolved = [i, j, get_valid_pieces(grid, i, j, dir_map)]
-                break
-        if first_unsolved != None: break
-    if first_unsolved == None:
-        raise Exception("oh god oh fuck")
-    stack = [first_unsolved]
-    while len(stack) > 0:
-        curr = stack.pop()
-        row = curr[0]
-        col = curr[1]
-        possibles = curr[2]
-        if row == len(grid) - 1 and col == len(grid[0]):
-            if is_continuous(grid, dir_map, hash_count):
-                return True
-            else:
-                continue
-        if len(possibles) == 0:
-            grid[row][col] = '.'
-            continue
-        else:
-            grid[row][col] = possibles.pop()
-            stack.append(curr)
-            # move forward until we hit the next available or the end
-            while grid[row][col] != '.':
-                col += 1
-                if col == len(grid[0]):
-                    if row == len(grid) - 1:
-                        stack.append([row, col, set()])
-                        break
-                    else:
-                        col = 0
-                        row += 1
-                # print(row, col, len(grid), len(grid[len(grid[0]) - 1]))
-            stack.append([row, col, get_valid_pieces(grid, row, col, dir_map)])
-    return False
-    
-                
-        
-def solve(grid, row, col, dir_map, hash_count):
-    # base case
-    if row == len(grid) - 1 and col == len(grid[0]):
-        return is_continuous(grid, dir_map, hash_count)
-
-    if col == len(grid[0]):
-        row += 1
-        col = 0
-
-    if grid[row][col] != '.':
-        # If cell is already occupied then move forward
-        return solve(grid, row, col + 1, dir_map, hash_count)
-
-    valid_pieces = get_valid_pieces(grid, row, col, dir_map)
-    for piece in valid_pieces:
-        grid[row][col] = piece
-        if solve(grid, row, col + 1, dir_map, hash_count):
-            return True
-        grid[row][col] = '.'
-
-    return False
+    # possibles: list[list[str | set[str]]] = [row.copy() for row in grid] # type: ignore
+    # for row in range(len(grid)):
+    #     for col in range(len(grid[0])):
+    #         if possibles[row][col] == '.':
+    #             possibles[row][col] = get_valid_pieces(grid, row, col, dir_map)
+    # grid_updated = True
+    # while grid_updated:
+    #     grid_updated = False
+    #     for row in range(len(grid)):
+    #         for col in range(len(grid[0])):
+    #             if type(grid[row][col] is set and len(grid[row][col]) == 2):
+    #                 # TODO try one of the two, see if it causes a cycle.
+    #                 pass
 
 
-def is_continuous(grid, dir_map, hash_count):
-    prev = (0, 0)
-    curr: tuple[int, int] = (0, 1)
-    seen: set[tuple[int, int]] = set([(0, 0)])
+def get_loop_size(grid, row, col, dir_map) -> int:
+    prev = None
+    curr = (row, col)
+    seen = set([(row, col)])
     while True:
         if curr in seen:
-            return curr == (0, 0) and len(seen) == len(grid) * len(grid[0]) - hash_count
+            return len(seen)
         seen.add(curr)
+        dir_found = False
         for direction in dir_map:
             dest = (curr[0] + direction[0], curr[1] + direction[1])
             if not is_on_grid(grid, dest[0], dest[1]):
@@ -132,7 +81,14 @@ def is_continuous(grid, dir_map, hash_count):
             if grid[curr[0]][curr[1]] in dir_map[opposite_dir]['connectors'] and dest != prev:
                 prev = curr
                 curr = dest
+                dir_found = True
                 break
+        if not dir_found:
+            return 0
+
+
+def is_continuous(grid, row, col, dir_map, hash_count):
+    return get_loop_size(grid, row, col, dir_map) == len(grid) * len(grid[0]) - hash_count
 
 
 def get_valid_pieces(grid, row, col, dir_map):
