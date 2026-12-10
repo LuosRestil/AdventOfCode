@@ -5,7 +5,7 @@ from collections import deque
 
 
 def main():
-    filename = 'day10.txt'
+    filename = 'day10sample.txt'
     path = os.path.join(os.path.dirname(__file__), 'inputs', filename)
     infile = open(path, 'r')
     text = infile.read()
@@ -25,9 +25,8 @@ def main():
                 if char != '#':
                     (cost, dest) = bfs(pos, region_grid)
                     dists[pos] = cost
-                    if region_grid[row][col] == '@':
+                    if char == '@':
                         bots.append(pos) 
-                        region_grid[row][col] = '.' # for print debugging
                         dests.append(dest)
         total = sum(dists[bot] for bot in bots)
         p1_ans *= total
@@ -46,21 +45,11 @@ def main():
     ]
 
     p2_ans = 1
-    for region in regions[::-1]:
+    for region in regions:
         steps = a_star(region, dirs)
         print(steps)
         p2_ans *= steps
     print(f'Part 2: {p2_ans}')
-
-    # for region in regions:
-    #     print("*******************")
-    #     bfs_steps = bfs_2(
-    #         region['grid'], region['bots'], region['dests'], dirs)
-    #     print('bfs', bfs_steps)
-    #     a_star_steps = a_star(
-    #         region['grid'], region['bots'], region['dests'], dirs)
-    #     print('a_star', a_star_steps)
-    #     print("*******************")
 
 
 def a_star(region, dirs) -> int:
@@ -86,12 +75,12 @@ def a_star(region, dirs) -> int:
 
         pos = winner_pos
         cost = open_set.pop(winner_pos)
+        next_cost = cost + 1
 
         if pos == end:
             return cost
         closed_set.add(pos)
 
-        neighbors = []
         for direction in dirs:
             neighbor_list: list[int] = []
             for i in range(0, len(pos), 2):
@@ -105,10 +94,10 @@ def a_star(region, dirs) -> int:
                 continue
             existing = open_set.get(neighbor, None)
             if existing != None:
-                if cost + 1 < existing:
-                    open_set[neighbor] = cost + 1
+                if next_cost < existing:
+                    open_set[neighbor] = next_cost
             else:
-                open_set[neighbor] = cost + 1
+                open_set[neighbor] = next_cost
     return -1
 
 
@@ -143,40 +132,6 @@ def bfs(bot: tuple[int, int], region: list[list[str]]) -> tuple[int, tuple[int, 
                 queue.append({'pos': neighbor, 'cost': cost + 1})
                 seen.add(neighbor)
     return (-1, (-1, -1))
-
-
-def print_debug(grid, pos):
-    grid_copy = copy.deepcopy(grid)
-    for i in range(0, len(pos), 2):
-        grid_copy[pos[i]][pos[i + 1]] = '@'
-    for row in grid_copy:
-        print(''.join(row))
-
-
-# def bfs_2(grid: list[list[str]], start: tuple[int, ...], end: tuple[int, ...], dirs: list[tuple[int, int]]) -> int:
-#     queue = deque()
-#     queue.append({'pos': start, 'cost': 0})
-#     seen = set([start])
-#     while len(queue) > 0:
-#         curr = queue.popleft()
-#         pos: tuple[int, ...] = curr['pos']
-#         cost = curr['cost']
-#         if pos == end:
-#             return cost
-#         for d in dirs:
-#             neighbor: list[int] = []
-#             for i in range(0, len(pos), 2):
-#                 bot_pos = (pos[i], pos[i + 1])
-#                 next_pos = (bot_pos[0] + d[0], bot_pos[1] + d[1])
-#                 to_append = bot_pos if grid[next_pos[0]
-#                                             ][next_pos[1]] == '#' else next_pos
-#                 neighbor.append(to_append[0])
-#                 neighbor.append(to_append[1])
-#             neighbor_tup = tuple(neighbor)
-#             if neighbor_tup not in seen:
-#                 queue.append({'pos': neighbor_tup, 'cost': cost + 1})
-#                 seen.add(neighbor_tup)
-#     return -1
 
 
 if __name__ == "__main__":
