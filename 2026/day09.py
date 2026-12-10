@@ -87,10 +87,6 @@ def get_loop_size(grid, row, col, dir_map) -> int:
             return 0
 
 
-def is_continuous(grid, row, col, dir_map, hash_count):
-    return get_loop_size(grid, row, col, dir_map) == len(grid) * len(grid[0]) - hash_count
-
-
 def get_valid_pieces(grid, row, col, dir_map):
     valid = set(['|', '-', 'F', 'L', 'J', '7'])
     for direction in dir_map:

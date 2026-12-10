@@ -57,21 +57,21 @@ def a_star(region, dirs) -> int:
     end = region['dests']
     dists = region['dists']
 
-    open_set = {start_pos: {'cost': 0, 'heuristic': get_max_robot_dist(
-        start_pos, dists)}}  # position: cost
+    start_heuristic = get_max_robot_dist(start_pos, dists)
+    open_set = {start_pos: {'cost': 0, 'heuristic': start_heuristic, 'total': start_heuristic}}
     closed_set = set()
 
     while len(open_set) > 0:
         winner_pos = None
         winner_total = float('inf')
         winner_heuristic = float('inf')
-        for pos in open_set:
-            candidate = open_set[pos]
-            total = candidate['cost'] + candidate['heuristic']
-            if total < winner_total or (total == winner_total and candidate['heuristic'] < winner_heuristic):
+        for pos, candidate in open_set.items():
+            total = candidate['total']
+            heuristic = candidate['heuristic']
+            if total < winner_total or (total == winner_total and heuristic < winner_heuristic):
                 winner_pos = pos
                 winner_total = total
-                winner_heuristic = candidate['heuristic']
+                winner_heuristic = heuristic
         if winner_pos == None:
             raise Exception('oh god oh no')
 
@@ -101,8 +101,10 @@ def a_star(region, dirs) -> int:
             if existing != None:
                 if next_cost < existing['cost']:
                     open_set[neighbor]['cost'] = next_cost
+                    open_set[neighbor]['total'] = open_set[neighbor]['heuristic'] + next_cost
             else:
-                open_set[neighbor] = {'cost': next_cost, 'heuristic': get_max_robot_dist(neighbor, dists)}
+                heuristic = get_max_robot_dist(neighbor, dists)
+                open_set[neighbor] = {'cost': next_cost, 'heuristic': heuristic, 'total': heuristic + next_cost}
     return -1
 
 
