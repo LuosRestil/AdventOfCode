@@ -93,9 +93,6 @@ def solve_iter(grid, dir_map, hash_count):
     
                 
         
-        
-
-
 def solve(grid, row, col, dir_map, hash_count):
     # base case
     if row == len(grid) - 1 and col == len(grid[0]):
