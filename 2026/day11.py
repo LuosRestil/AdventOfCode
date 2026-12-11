@@ -1,4 +1,5 @@
 import time
+import math
 from enum import Enum
 from input_helpers import readlines
 
@@ -11,7 +12,9 @@ def main():
     for inst in instructions:
         acc = inst.execute(acc)
     print(f'Part 1: {acc}')
-    print( f'Part 2: {len(get_valid_solutions(2026, instructions[::-1], 0, {}))}')
+    # print( f'Part 2: {count_valid_solutions(2026, instructions[::-1], 0, {})}')
+    # count_valid_solutions much too slow for actual input
+    # TODO consider finding ranges of values that are possible at each split
 
 
 class InstructionType(Enum):
@@ -79,11 +82,11 @@ def solve(target: int, inst_type: InstructionType, val: int) -> int:
         return target - val
     elif inst_type == InstructionType.MINUS_ACC:
         return val - target
-
-
-def get_valid_solutions(target, instructions: list[Instruction], inst_idx: int, memo: dict[tuple[int, int], set[int]]) -> set[int]:
+    
+    
+def count_valid_solutions(target, instructions: list[Instruction], inst_idx: int, memo: dict[tuple[int, int], int]) -> int:
     if inst_idx == len(instructions):
-        return set([target])
+        return 1
 
     key = (target, inst_idx)
     if key in memo:
@@ -93,19 +96,16 @@ def get_valid_solutions(target, instructions: list[Instruction], inst_idx: int, 
     inst = instructions[inst_idx]
     solution = solve(target, inst.type, inst.val)
     if inst.cond_type == None or inst.cond_val == None:
-        memo[key] = get_valid_solutions(
+        memo[key] = count_valid_solutions(
             solution, instructions, inst_idx + 1, memo)
         return memo[key]
     else:
-        valid_solutions = set()
+        total = 0
         if meets(inst.cond_type, solution, inst.cond_val):
-            valid_solutions = valid_solutions.union(get_valid_solutions(
-                solution, instructions, inst_idx + 1, memo))
+            total += count_valid_solutions(solution, instructions, inst_idx + 1, memo)
         if opposes(inst.cond_type, target, inst.cond_val):
-            valid_solutions = valid_solutions.union(get_valid_solutions(
-                target, instructions, inst_idx + 1, memo))
-
-        memo[key] = valid_solutions
+            total += count_valid_solutions(target, instructions, inst_idx + 1, memo)
+        memo[key] = total
         return memo[key]
 
 
