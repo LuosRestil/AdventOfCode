@@ -6,6 +6,9 @@ def main():
     filename = 'day09.txt'
     lines = readlines(filename)
     grid = [list(line) for line in lines]
+    grid_size = len(grid) * len(grid[0])
+    hash_count = len([char for row in grid for char in row if char == '#'])
+    target_piece_count = grid_size - hash_count
 
     dir_map = {
         (-1, 0): {'connectors': set(['|', 'F', '7']), 'blockers': set(['-', 'L', 'J', '#'])},
@@ -23,7 +26,18 @@ def main():
         'L': 11,
         'J': 13
     }
-    hash_count = len([char for row in grid for char in row if char == '#'])
+    down = (1, 0)
+    up = (-1, 0)
+    left = (0, -1)
+    right = (0, 1)
+    connect_dirs = {
+        '|': [up, down],
+        '-': [left, right],
+        'F': [right, down],
+        '7': [left, down],
+        'L': [up, right],
+        'J': [up, left]
+    }
 
     grid_changed = True
     while grid_changed:
@@ -39,29 +53,68 @@ def main():
 
     print(f'Part 1: {get_time(grid, base_times)}')
 
+    # for row in grid:
+    #     print(''.join(row))
+
+    possibles: list[list[str | set[str]]] = [row.copy() for row in grid] # type: ignore
+    for row in range(len(grid)):
+        for col in range(len(grid[0])):
+            if possibles[row][col] == '.':
+                possibles[row][col] = get_valid_pieces(grid, row, col, dir_map)
+
+    #deduce two and 1 back and forth
+                
     for row in grid:
         print(''.join(row))
+                    
 
-    # TODO look through the grid to try and eliminate more options for '.' spaces
-    # for example, (1, 139) can't be a J, because if it is, its neighbor must be a -, which creates a cycle
-    # maybe for each '.', we pick one of the available options,
-    # then see if the next piece has only one option, and see if doing that creates a cycle
-    # if it does, we can eliminate that option from the initial space, potentially leaving only one option
-    # once we've made a pass like this, rerun the fill algorithm from part 1
+def deduce_traces_1(grid, dir_map):
+    grid_changed = True
+    while grid_changed:
+        grid_changed = False
+        for row in range(len(grid)):
+            for col in range(len(grid[0])):
+                if grid[row][col] != '.':
+                    continue
+                valid_pieces = get_valid_pieces(grid, row, col, dir_map)
+                if len(valid_pieces) == 1:
+                    grid[row][col] = valid_pieces.pop()
+                    grid_changed = True
 
-    # possibles: list[list[str | set[str]]] = [row.copy() for row in grid] # type: ignore
-    # for row in range(len(grid)):
-    #     for col in range(len(grid[0])):
-    #         if possibles[row][col] == '.':
-    #             possibles[row][col] = get_valid_pieces(grid, row, col, dir_map)
-    # grid_updated = True
-    # while grid_updated:
-    #     grid_updated = False
-    #     for row in range(len(grid)):
-    #         for col in range(len(grid[0])):
-    #             if type(grid[row][col] is set and len(grid[row][col]) == 2):
-    #                 # TODO try one of the two, see if it causes a cycle.
-    #                 pass
+
+def deduce_traces_2(grid, possibles, dir_map, connect_dirs, target_piece_count):
+    grid_updated = True
+    while grid_updated:
+        grid_updated = False
+        for row in range(len(grid)):
+            for col in range(len(grid[0])):
+                val = possibles[row][col]
+                if isinstance(val, str):
+                    continue
+                loop_makers = set()
+                for attempt in val:
+                    grid[row][col] = attempt
+                    dirs = connect_dirs[attempt]
+                    for direction in dirs:
+                        curr = [row + direction[0], col + direction[1]]
+                        if grid[curr[0]][curr[1]] != '.':
+                            continue
+                        options = get_valid_pieces(grid, curr[0], curr[1], dir_map)
+                        if len(options) == 1:
+                            grid[curr[0]][curr[1]] = options.pop()
+                            loop_size = get_loop_size(grid, row, col, dir_map)
+                            if loop_size < target_piece_count and loop_size > 0:
+                                grid[curr[0]][curr[1]] = '.'
+                                loop_makers.add(attempt)
+                            elif loop_size == target_piece_count:
+                                print('done')
+                                return
+                    grid[row][col] = '.'
+                possibles[row][col] = val.difference(loop_makers)
+                if len(possibles[row][col]) == 1:
+                    possibles[row][col] = possibles[row][col].pop() # type: ignore
+                    grid[row][col] = possibles[row][col] # type: ignore
+                    grid_updated = True
 
 
 def get_loop_size(grid, row, col, dir_map) -> int:
