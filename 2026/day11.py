@@ -1,11 +1,12 @@
 import time
 import math
 from enum import Enum
+from typing import cast
 from input_helpers import readlines
 
 
 def main():
-    filename = 'day11.txt'
+    filename = 'day11sample.txt'
     lines = readlines(filename)
     instructions = [Instruction(line) for line in lines]
     acc = 2026
@@ -15,6 +16,56 @@ def main():
     # print( f'Part 2: {count_valid_solutions(2026, instructions[::-1], 0, {})}')
     # count_valid_solutions much too slow for actual input
     # TODO consider finding ranges of values that are possible at each split
+
+    buckets = [Bucket(-math.inf, math.inf)]
+    for instruction in instructions:
+        if instruction.cond_type == ConditionType.LT:
+            instruction.cond_val = cast(int, instruction.cond_val)
+            # find the bucket to split
+            # copy it
+            # update both buckets start/end
+            for bucket in buckets:
+                if bucket.end <= instruction.cond_val: 
+                    copy = bucket.copy()
+                    bucket.end = instruction.cond_val - 1 
+                    copy.start = instruction.cond_val
+                    buckets.append(copy)
+                    break
+        elif instruction.cond_type == ConditionType.GT:
+            instruction.cond_val = cast(int, instruction.cond_val)
+            for bucket in buckets:
+                if bucket.end >= instruction.cond_val:
+                    copy = bucket.copy()
+                    bucket.end = instruction.cond_val
+                    copy.start = instruction.cond_val + 1
+                    buckets.append(copy)
+                    break
+        buckets.sort(key=lambda bucket: bucket.start)
+        print(buckets)
+        print("*****")
+    for bucket in buckets: print(bucket)
+                    
+            
+    """
+    -inf -> inf
+    -inf -> 459, 460 -> inf
+    -inf -> 459, 
+    """
+    
+                    
+
+
+    
+class Bucket:
+    def __init__(self, start, end):
+        self.start = start
+        self.end = end
+    
+    def copy(self):
+        return Bucket(self.start, self.end)
+    
+    def __repr__(self):
+        return f'<{self.start}, {self.end}>'
 
 
 class InstructionType(Enum):
