@@ -93,10 +93,19 @@
           console.log("grid saved to local storage");
           localStorage.setItem(localStorageName, JSON.stringify(grid));
         } else if (evt.key == "x") {
+          console.log('clearing grid from local storage');
           localStorage.removeItem(localStorageName);
         }
-        if (Object.keys(connectDirs).includes(evt.key)) {
-          grid[selected.row][selected.col] = evt.key;
+        let key = evt.key;
+        if (key === 'j') {
+          key = 'J';
+        } else if (key === 'l') {
+          key = 'L';
+        } else if (key === 'f') {
+          key = 'F'
+        }
+        if (Object.keys(connectDirs).includes(key)) {
+          grid[selected.row][selected.col] = key;
         }
         drawGrid();
       });
