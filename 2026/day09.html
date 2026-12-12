@@ -32,8 +32,8 @@
       if (storedGrid) {
         grid = JSON.parse(storedGrid);
       } else {
-        let infile = "day09partialoutput";
-        let res = await fetch(`inputs/${infile}.txt`);
+        let infile = "day09progressiveoutput";
+        let res = await fetch("day09progressiveoutput.txt");
         let text = await res.text();
         grid = text.split("\n").map((row) => row.split(""));
       }
@@ -85,7 +85,10 @@
         } else if (evt.key == "ArrowRight") {
           selected.col++;
         } else if (evt.key == "S") {
-          download("day09grid.json", JSON.stringify(grid));
+          download(
+            "day09progressiveoutput.txt",
+            grid.map((row) => row.join("")).join("\n"),
+          );
         } else if (evt.key === "s") {
           console.log("grid saved to local storage");
           localStorage.setItem(localStorageName, JSON.stringify(grid));
@@ -150,7 +153,7 @@
           }
         }
         if (seen[curr.row][curr.col]) {
-          console.log('loop');
+          console.log("loop");
         }
         path.push(curr);
         return path;
