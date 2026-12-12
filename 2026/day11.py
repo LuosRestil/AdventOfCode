@@ -1,12 +1,11 @@
 import time
-import math
 from enum import Enum
 from typing import cast
 from input_helpers import readlines
 
 
 def main():
-    filename = 'day11sample.txt'
+    filename = 'day11.txt'
     lines = readlines(filename)
     instructions = [Instruction(line) for line in lines]
     acc = 2026
@@ -15,7 +14,8 @@ def main():
     print(f'Part 1: {acc}')
 
     valid_solutions = get_valid_solutions(2026, instructions)
-    print(f'Part 2: {sum(range.end - range.start + 1 for range in valid_solutions)}')
+    print(
+        f'Part 2: {sum(range.end - range.start + 1 for range in valid_solutions)}')
 
 
 class InstructionType(Enum):
@@ -69,6 +69,9 @@ class Range:
         self.start = start
         self.end = end
 
+    def __repr__(self):
+        return f'[{self.start}..{self.end}]'
+
 
 def meets(cond_type: ConditionType, val: int, cond_val: int) -> bool:
     if cond_type == ConditionType.GT:
@@ -93,12 +96,73 @@ def solve(target: int, instruction: Instruction) -> int:
         raise Exception("oh god oh no")
 
 
+def get_pass_through(range: Range, instruction: Instruction) -> Range | None:
+    instruction.cond_val = cast(int, instruction.cond_val)
+    if instruction.cond_type == ConditionType.GT:
+        if not opposes(instruction.cond_type, range.start, instruction.cond_val):
+            return None
+        if opposes(instruction.cond_type, range.end, instruction.cond_val):
+            return range
+        return Range(range.start, instruction.cond_val)
+    elif instruction.cond_type == ConditionType.LT:
+        if not opposes(instruction.cond_type, range.end, instruction.cond_val):
+            return None
+        if opposes(instruction.cond_type, range.start, instruction.cond_val):
+            return range
+        return Range(instruction.cond_val, range.end)
+    return None
+
+
+def get_qualifying(solution: Range, instruction: Instruction) -> Range | None:
+    instruction.cond_val = cast(int, instruction.cond_val)
+    if instruction.cond_type == ConditionType.GT:
+        if not meets(instruction.cond_type, solution.end, instruction.cond_val):
+            return None
+        if meets(instruction.cond_type, solution.start, instruction.cond_val):
+            return solution
+        return Range(instruction.cond_val + 1, solution.end)
+    elif instruction.cond_type == ConditionType.LT:
+        if not meets(instruction.cond_type, solution.start, instruction.cond_val):
+            return None
+        if meets(instruction.cond_type, solution.end, instruction.cond_val):
+            return solution
+        return Range(solution.start, instruction.cond_val - 1)
+    return Range(0, 0)
+
+
 def solve_range(range: Range, instruction: Instruction) -> list[Range]:
+    solved = Range(solve(range.start, instruction),
+                   solve(range.end, instruction))
+    # start and end can get swapped by MINUS_ACC
+    if solved.start > solved.end:
+        tmp = solved.start
+        solved.start = solved.end
+        solved.end = tmp
     if instruction.cond_type == None:
-        return [Range(solve(range.start, instruction), solve(range.end, instruction))]
+        return [solved]
     else:
-        # handle ifs
-        return []
+        # apply filtering from the if condition
+        ranges = [
+            get_pass_through(range, instruction),
+            get_qualifying(solved, instruction)
+        ]
+        return [range for range in ranges if range is not None]
+
+
+def merge_ranges(ranges: list[Range]) -> list[Range]:
+    ranges.sort(key=lambda r: r.start)
+    i = 0
+    while i < len(ranges) - 1:
+        a = ranges[i]
+        b = ranges[i + 1]
+        if b.start > a.end + 1:
+            # no overlap
+            i += 1
+        else:
+            # merge a with b
+            a.end = max(a.end, b.end)
+            ranges.pop(i + 1)
+    return ranges
 
 
 def get_valid_solutions(target, instructions: list[Instruction]) -> list[Range]:
@@ -108,7 +172,7 @@ def get_valid_solutions(target, instructions: list[Instruction]) -> list[Range]:
         for r in ranges:
             solutions = solve_range(r, instruction)
             step_ranges += solutions
-        ranges = step_ranges
+        ranges = merge_ranges(step_ranges)
     return ranges
 
 
