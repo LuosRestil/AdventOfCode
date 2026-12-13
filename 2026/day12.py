@@ -19,18 +19,6 @@ def main():
         rooms[name] = Room(name, recursive_grid, mundane_grid)
 
 
-"""
-TODO for each room, find the distance from each room access to each other room access
-make the recursive expansion, and shortest-path search the recursive graph
-mundane graph is only used to get the costs of moving from room to room
-width of the final graph is room width ^ 8
-room width is 19. 19^8 is 16983563041
-final graph cell count: 288441413567621170000
-too many. we can't search through all that
-we have to look for a pattern in the expansion
-"""
-
-
 class Room:
     def __init__(self, name, recursive_grid, mundane_grid):
         self.name = name
