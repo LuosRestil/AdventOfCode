@@ -1,8 +1,6 @@
 import time
-import sys
 from input_helpers import readlines
 
-# sys.setrecursionlimit(20000)
 
 def main():
     filename = 'day09.txt'
@@ -45,55 +43,15 @@ def main():
 
     print(f'Part 1: {get_time(grid, base_times)}')
 
-    possibles: list[list[str | set[str]]] = [row.copy() for row in grid] # type: ignore
-    for row in range(len(grid)):
-        for col in range(len(grid[0])):
-            if possibles[row][col] == '.':
-                possibles[row][col] = get_valid_pieces(grid, row, col, dir_map)
-
     dots = len([char for row in grid for char in row if char == '.'])
     last_dots = 0
     while dots != last_dots:
         last_dots = dots
-        deduce_traces_2(grid, possibles, dir_map, connect_dirs, target_piece_count)
+        deduce_traces_2(grid, dir_map, connect_dirs, target_piece_count)
         deduce_traces_1(grid, dir_map)
         dots = len([char for row in grid for char in row if char == '.'])
 
-    print(f'{dots} dots remaining')
-
-    dot_locs = []
-    for row in range(len(grid)):
-        for col in range(len(grid[0])):
-            if grid[row][col] == '.':
-                dot_locs.append([row, col])
-
-
-
-    # solve(grid, dot_locs, 0, dir_map, target_piece_count)
-
-    # print("***")
-    # print("***")
-    # print("***")
-                
-    with open('2026/inputs/day09partialoutput.txt', 'w') as outfile:
-        for row in grid:
-            outfile.write(''.join(row) + '\n')
-            # print(''.join(row))
-
-def solve(grid, dot_locs, i, dir_map, target_piece_count):
-    if i == len(dot_locs):
-        return get_loop_size(grid, 0, 0, dir_map) == target_piece_count
-
-    loc = dot_locs[i]
-
-    for piece in get_valid_pieces(grid, loc[0], loc[1], dir_map):
-        grid[loc[0]][loc[1]] = piece
-        if solve(grid, dot_locs, i+1, dir_map, target_piece_count):
-            return True
-        grid[loc[0]][loc[1]] = '.'
-
-    return False
-                    
+    print(f'Part 2: {get_time(grid, base_times)}')
 
 def deduce_traces_1(grid, dir_map):
     grid_changed = True
@@ -109,65 +67,68 @@ def deduce_traces_1(grid, dir_map):
                     grid_changed = True
 
 
-def deduce_traces_2(grid, possibles, dir_map, connect_dirs, target_piece_count):
+def deduce_traces_2(grid, dir_map, connect_dirs, target_piece_count):
     grid_updated = True
     while grid_updated:
         grid_updated = False
         for row in range(len(grid)):
             for col in range(len(grid[0])):
-                # if row == 1 and col == len(grid[0]) - 1:
-                #     print('asdf')
-                val = possibles[row][col]
-                if isinstance(val, str):
-                    continue
-                loop_makers = set()
-                for attempt in val:
-                    grid[row][col] = attempt
-                    dirs = connect_dirs[attempt]
-                    for direction in dirs:
-                        curr = [row + direction[0], col + direction[1]]
-                        curr_char = grid[curr[0]][curr[1]]
-                        if grid[curr[0]][curr[1]] != '.':
-                            continue
-                        options = get_valid_pieces(grid, curr[0], curr[1], dir_map)
-                        if len(options) == 1:
-                            grid[curr[0]][curr[1]] = options.pop()
-                            loop_size = get_loop_size(grid, row, col, dir_map)
-                            if loop_size < target_piece_count and loop_size > 0:
-                                loop_makers.add(attempt)
-                            elif loop_size == target_piece_count:
-                                print('done')
-                                return
-                            grid[curr[0]][curr[1]] = '.'
-                    grid[row][col] = '.'
-                possibles[row][col] = val.difference(loop_makers)
-                if len(possibles[row][col]) == 1:
-                    possibles[row][col] = possibles[row][col].pop() # type: ignore
-                    grid[row][col] = possibles[row][col] # type: ignore
-                    grid_updated = True
+                valid_pieces = get_valid_pieces(grid, row, col, dir_map)
+                if len(valid_pieces) == 2:
+                    a = valid_pieces.pop()
+                    b = valid_pieces.pop()
+                    change_made_a = deduce_traces_test(
+                        a, b, grid, row, col, dir_map, connect_dirs, target_piece_count)
+                    change_made_b = deduce_traces_test(
+                        b, a, grid, row, col, dir_map, connect_dirs, target_piece_count)
+                    if change_made_a or change_made_b:
+                        grid_updated = True
 
 
-def get_loop_size(grid, row, col, dir_map) -> int:
+def deduce_traces_test(piece, other_piece, grid, row, col, dir_map, connect_dirs, target_piece_count) -> bool:
+    if grid[row][col] != '.':
+        return False
+    grid[row][col] = piece
+    dirs = connect_dirs[piece]
+    connect_dir = dirs[0] if grid[row + dirs[0]
+                                  [0]][col + dirs[0][1]] == '.' else dirs[1]
+    next_pos = [row + connect_dir[0], col + connect_dir[1]]
+    valid_pieces = get_valid_pieces(grid, next_pos[0], next_pos[1], dir_map)
+    if len(valid_pieces) == 1:
+        grid[next_pos[0]][next_pos[1]] = valid_pieces.pop()
+        loop_size = get_loop_size(grid, row, col, connect_dirs)
+        if loop_size > 0 and loop_size < target_piece_count:
+            grid[row][col] = other_piece
+            valid_pieces = get_valid_pieces(
+                grid, next_pos[0], next_pos[1], dir_map)
+            if len(valid_pieces) == 1:
+                grid[next_pos[0]][next_pos[1]] = valid_pieces.pop()
+            else:
+                grid[next_pos[0]][next_pos[1]] = '.'
+            return True
+        grid[next_pos[0]][next_pos[1]] = '.'
+    grid[row][col] = '.'
+    return False
+
+
+def get_loop_size(grid, row, col, connect_dirs) -> int:
     prev = None
     curr = (row, col)
     seen = set()
     while True:
         if curr in seen:
             return len(seen)
-        seen.add(curr)
-        dir_found = False
-        for direction in dir_map:
-            dest = (curr[0] + direction[0], curr[1] + direction[1])
-            if not is_on_grid(grid, dest[0], dest[1]):
-                continue
-            opposite_dir = (direction[0] * -1, direction[1] * -1)
-            if grid[curr[0]][curr[1]] in dir_map[opposite_dir]['connectors'] and dest != prev:
-                prev = curr
-                curr = dest
-                dir_found = True
-                break
-        if not dir_found:
+        char = grid[curr[0]][curr[1]]
+        if char == '.':
             return 0
+        seen.add(curr)
+
+        dirs = connect_dirs[char]
+        dir_a = (curr[0] + dirs[0][0], curr[1] + dirs[0][1])
+        dir_b = (curr[0] + dirs[1][0], curr[1] + dirs[1][1])
+        connect_dir = dir_a if dir_a != prev else dir_b
+        prev = curr
+        curr = connect_dir
 
 
 def get_valid_pieces(grid, row, col, dir_map):
