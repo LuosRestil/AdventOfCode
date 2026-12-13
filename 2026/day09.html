@@ -70,7 +70,9 @@
       });
 
       document.addEventListener("keydown", (evt) => {
-        // evt.preventDefault();
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(evt.key)) {
+          evt.preventDefault();
+        }
       });
 
       document.addEventListener("keyup", (evt) => {
