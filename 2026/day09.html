@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Template</title>
+    <title>2026 Day 09</title>
     <style>
       * {
         margin: 0;
@@ -11,11 +11,6 @@
         box-sizing: border-box;
       }
       body {
-        /* width: 100vw;
-        height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center; */
         background-color: rgb(30, 30, 30);
       }
       canvas {
@@ -32,14 +27,16 @@
       if (storedGrid) {
         grid = JSON.parse(storedGrid);
       } else {
-        let infile = "day09progressiveoutput";
-        let res = await fetch("day09progressiveoutput.txt");
+        // let infile = "day09progressiveoutput";
+        // let res = await fetch("day09progressiveoutput.txt");
+        let infile = "day09partialoutput";
+        let res = await fetch(`inputs/${infile}.txt`);
         let text = await res.text();
         grid = text.split("\n").map((row) => row.split(""));
       }
 
       let canvas = document.querySelector("canvas");
-      let cellSize = 16;
+      let cellSize = 18;
       let textSize = cellSize * 0.8;
       canvas.width = cellSize * grid.length + 20;
       canvas.height = cellSize * grid.length + 20;
@@ -105,7 +102,10 @@
           key = 'L';
         } else if (key === 'f') {
           key = 'F'
+        } else if (key === '\\') {
+          key = '|';
         }
+
         if (Object.keys(connectDirs).includes(key)) {
           grid[selected.row][selected.col] = key;
         }
