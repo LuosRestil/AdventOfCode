@@ -1,5 +1,6 @@
 import time
 from input_helpers import readfile
+from utils import bfs
 
 
 def main():
@@ -34,25 +35,42 @@ class Room:
         mg = self.mundane_grid
         for i in range(len(mg[0])):
             if mg[0][i] == '.':
-                self.top = [0, i]
+                self.top = (0, i)
         for i in range(len(mg[0])):
             if mg[-1][i] == '.':
-                self.top = [len(mg) - 1, i]
+                self.bottom = (len(mg) - 1, i)
         for i in range(len(mg)):
             if mg[i][0] == '.':
-                self.left = [i, 0]
+                self.left = (i, 0)
         for i in range(len(mg)):
             if mg[i][-1] == '.':
-                self.right = [i, len(mg[0])]
+                self.right = (i, len(mg[0]) - 1)
 
     def set_traversal_distances(self):
-        # TODO
-        # left to top/right/bottom
-        # top to left/right/bottom
-        # right to left/top/bottom
-        # bottom to left/right/top
-        pass
-
+        blockers = set(['#'])
+        self.traversal_distances = {
+            'left': {
+                'top': bfs(self.left, self.top, self.mundane_grid, blockers),
+                'right': bfs(self.left, self.right, self.mundane_grid, blockers),
+                'bottom': bfs(self.left, self.bottom, self.mundane_grid, blockers)
+            },
+            'right': {
+                'left': bfs(self.right, self.left, self.mundane_grid, blockers),
+                'top': bfs(self.right, self.top, self.mundane_grid, blockers),
+                'bottom': bfs(self.right, self.bottom, self.mundane_grid, blockers)
+            },
+            'top': {
+                'left': bfs(self.top, self.left, self.mundane_grid, blockers),
+                'right': bfs(self.top, self.right, self.mundane_grid, blockers),
+                'bottom': bfs(self.top, self.bottom, self.mundane_grid, blockers)
+            },
+            'bottom': {
+                'left': bfs(self.bottom, self.left, self.mundane_grid, blockers),
+                'right': bfs(self.bottom, self.right, self.mundane_grid, blockers),
+                'top': bfs(self.bottom, self.top, self.mundane_grid, blockers)
+            }
+        }
+        
 
 if __name__ == "__main__":
     start = time.time()
