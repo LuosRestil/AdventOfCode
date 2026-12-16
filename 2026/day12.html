@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Template</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background-color: rgb(30, 30, 30);
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script type="module">
+      import { bfs, aStarGrid } from "../utils.js";
+
+      let infile = "day12sample";
+
+      let res = await fetch(`inputs/${infile}.txt`);
+      let text = await res.text();
+      let chunks = text.split("\n\n");
+
+      const rooms = {};
+      for (let i = 0; i < chunks.length; i += 3) {
+        const nameText = chunks[i].trim();
+        const recursiveRoom = chunks[i + 1].trim();
+        const mundaneRoom = chunks[i + 2].trim();
+
+        const name = nameText[6];
+        const recursiveGrid = recursiveRoom
+          .split("\n")
+          .map((row) => row.split(""));
+        const mundaneGrid = mundaneRoom.split("\n").map((row) => row.split(""));
+
+        let room = { name, recursiveGrid, mundaneGrid };
+        rooms[name] = room;
+      }
+
+      let canvas = document.querySelector("canvas");
+      let ctx = canvas.getContext("2d");
+      let cellSize = 1;
+
+      let grid = expand(rooms["T"].recursiveGrid, "recursive");
+      grid = expand(grid, "recursive"); 
+      grid = expand(grid, "recursive");
+      // grid = expand(grid, "recursive");
+      grid = expand(grid, "mundane");
+
+      canvas.width = cellSize * grid.length;
+      canvas.height = cellSize * grid[0].length;
+
+      // 222, 1168, 6006, 30520
+
+      for (let row = 0; row < grid.length; row++) {
+        for (let col = 0; col < grid[0].length; col++) {
+          let char = grid[row][col];
+          if (char === "#") {
+            ctx.fillStyle = "darkslategrey";
+          } else if (char === ".") {
+            ctx.fillStyle = "white";
+          } else {
+            console.log(char);
+            ctx.fillStyle = "dodgerblue";
+          }
+          ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+      let cost = traceShortestPath(grid);
+      console.log('cost: ' + cost);
+
+      function traceShortestPath(grid) {
+        const blockers = new Set(["#"]);
+        let row = Math.floor(grid.length / 2);
+        let path = bfs([row, 0], [row, grid[0].length - 1], grid, blockers);
+
+        let cost = path.cost;
+
+        let curr = path;
+        ctx.fillStyle = "red";
+        while (curr) {
+          ctx.fillRect(
+            curr.pos[1] * cellSize,
+            curr.pos[0] * cellSize,
+            cellSize,
+            cellSize,
+          );
+          curr = curr.from;
+        }
+        return cost;
+      }
+
+      function expand(recursive, type) {
+        const output = Array(recursive.length * rooms['T'].mundaneGrid.length)
+          .fill(null)
+          .map(() => Array(recursive.length * rooms['T'].mundaneGrid.length).fill(null));
+        for (let row = 0; row < recursive.length; row++) {
+          for (let col = 0; col < recursive.length; col++) {
+            let source = rooms[recursive[row][col]][`${type}Grid`];
+            let destinationRow = row * source.length;
+            let destinationCol = col * source.length;
+            for (let i = 0; i < source.length; i++) {
+              for (let j = 0; j < source[0].length; j++) {
+                output[destinationRow + i][destinationCol + j] = source[i][j];
+              }
+            }
+          }
+        }
+        return output;
+      }
+    </script>
+  </body>
+</html>

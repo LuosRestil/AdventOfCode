@@ -1,19 +1,3 @@
-import fs from "fs";
-import path from "node:path";
-
-export function getInput(filename) {
-  const baseDir = path.dirname(process.argv[1]);
-  return fs.readFileSync(path.join(baseDir, "inputs", filename), {
-    encoding: "utf-8",
-  });
-}
-
-export function readlines(filename) {
-  return fs
-    .readFileSync(path.join(import.meta.dirname, "inputs", filename), "utf-8")
-    .split("\n");
-}
-
 export function getAllPermutations(list) {
   if (list.length === 1) {
     return [list];
@@ -73,6 +57,10 @@ export function getNeighbors(pos, dist = 1) {
     [pos[0], pos[1] - dist],
     [pos[0], pos[1] + dist],
   ];
+}
+
+export function isOnGrid(grid, pos) {
+  return isInGrid(grid, pos);
 }
 
 export function isInGrid(grid, pos) {
@@ -274,4 +262,35 @@ export function mod(num, m) {
   let res = num % m;
   if (res < 0n) res += m;
   return res;
+}
+
+/**
+ * @param {num[]} start [row, col]
+ * @param {num[]} end [row, col]
+ * @param {T[][]} grid 
+ * @param {Set<T>} blockers 
+ */
+export function bfs(start, end, grid, blockers) {
+  const queue = [{ pos: start, cost: 0, from: null }];
+  const seen = Array(grid.length).fill(null).map(()=>Array(grid[0].length).fill(false));
+  while (queue.length) {
+    const curr = queue.shift();
+    const pos = curr.pos;
+    const cost = curr.cost;
+    if (arrEq(pos, end)) {
+      return curr;
+    }
+    let neighbors = getNeighbors(pos);
+    for (let neighbor of neighbors) {
+      if (
+        isOnGrid(grid, neighbor) &&
+        !seen[neighbor[0]][neighbor[1]] &&
+        !blockers.has(grid[neighbor[0]][neighbor[1]])
+      ) {
+        queue.push({ pos: neighbor, cost: cost + 1, from: curr });
+        seen[neighbor[0]][neighbor[1]] = true;
+      }
+    }
+  }
+  return null;
 }
