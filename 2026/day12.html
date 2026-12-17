@@ -80,7 +80,7 @@
       function traceShortestPath(grid) {
         const blockers = new Set(["#"]);
         let row = Math.floor(grid.length / 2);
-        let path = bfs([row, 0], [row, grid[0].length - 1], grid, blockers);
+        let path = aStar([row, 0], [row, grid[0].length - 1], grid, blockers);
 
         let cost = path.cost;
 
@@ -115,6 +115,11 @@
           }
         }
         return output;
+      }
+
+        let path = aStar([row, 0], [row, grid[0].length - 1], grid, blockers);
+      function aStar(start, end, grid, blockers) {
+        const startHeuristic = manhattanDist(start, end);
       }
     </script>
   </body>
