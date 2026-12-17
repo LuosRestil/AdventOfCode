@@ -24,6 +24,8 @@ def main():
     grid = expand(rooms["T"].recursive_grid, "recursive", rooms)
     grid = expand(grid, "recursive", rooms)
     grid = expand(grid, "recursive", rooms)
+    grid = expand(grid, "recursive", rooms)
+    grid = expand(grid, "recursive", rooms)
     grid = expand(grid, "mundane", rooms)
     print(trace_shortest_path(grid))
 
