@@ -4,7 +4,7 @@ from utils import bfs
 
 
 def main():
-    filename = 'day12sample.txt'
+    filename = 'day12.txt'
     text = readfile(filename)
     chunks = text.split('\n\n')
 
@@ -14,6 +14,8 @@ def main():
         recursive_room = chunks[i + 1].strip()
         mundane_room = chunks[i + 2].strip()
 
+        connection_chars = ['═', '║', '╔', '╗', '╚', '╝', '╠', '╣', '╦', '╩', '╬']
+
         name = name_text[6]
         recursive_grid = [list(row) for row in recursive_room.split('\n')]
         mundane_grid = [list(row) for row in mundane_room.split('\n')]
@@ -21,13 +23,13 @@ def main():
         room = Room(name, recursive_grid, mundane_grid)
         rooms[name] = room
 
-    grid = expand(rooms["T"].recursive_grid, "recursive", rooms)
-    grid = expand(grid, "recursive", rooms)
-    grid = expand(grid, "recursive", rooms)
-    grid = expand(grid, "recursive", rooms)
-    grid = expand(grid, "recursive", rooms)
-    grid = expand(grid, "mundane", rooms)
-    print(trace_shortest_path(grid))
+    # grid = expand(rooms["T"].recursive_grid, "recursive", rooms)
+    # grid = expand(grid, "recursive", rooms)
+    # grid = expand(grid, "recursive", rooms)
+    # grid = expand(grid, "recursive", rooms)
+    # grid = expand(grid, "mundane", rooms)
+    # print(trace_shortest_path(grid))
+    
 
 
 class Room:
@@ -105,7 +107,6 @@ def a_star(start, end, grid, blockers):
                 heuristic = manhattan_dist(neighbor, end)
                 open_set[neighbor] = {'cost': cost + 1, 'heuristic': heuristic, 'total': heuristic + cost + 1}
     return -1
-
 
 
 def manhattan_dist(a, b):

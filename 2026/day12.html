@@ -23,7 +23,7 @@
     <script type="module">
       import { bfs, aStarGrid } from "../utils.js";
 
-      let infile = "day12sample";
+      let infile = "day12";
 
       let res = await fetch(`inputs/${infile}.txt`);
       let text = await res.text();
@@ -50,32 +50,72 @@
       let cellSize = 1;
 
       let grid = expand(rooms["T"].recursiveGrid, "recursive");
-      grid = expand(grid, "recursive"); 
-      grid = expand(grid, "recursive");
+      // grid = expand(grid, "recursive");
+      // grid = expand(grid, "recursive");
       // grid = expand(grid, "recursive");
       grid = expand(grid, "mundane");
+
+
+
+      console.log("expansion complete");
 
       canvas.width = cellSize * grid.length;
       canvas.height = cellSize * grid[0].length;
 
       // 222, 1168, 6006, 30520
 
-      for (let row = 0; row < grid.length; row++) {
-        for (let col = 0; col < grid[0].length; col++) {
-          let char = grid[row][col];
-          if (char === "#") {
-            ctx.fillStyle = "darkslategrey";
-          } else if (char === ".") {
-            ctx.fillStyle = "white";
-          } else {
-            console.log(char);
-            ctx.fillStyle = "dodgerblue";
+      let chunkSize = 10;
+      let i = 0;
+      let gridDrawn = false;
+      let shortestPathDrawn = false;
+      function loop() {
+        if (!gridDrawn || !shortestPathDrawn) {
+          requestAnimationFrame(loop);
+        }
+        if (!gridDrawn) {
+          for (let row = i; row < i + chunkSize; row++) {
+            if (row >= grid.length) break;
+            for (let col = 0; col < grid[0].length; col++) {
+              let char = grid[row][col];
+              if (char === "#") {
+                ctx.fillStyle = "darkslategrey";
+              } else if (char === ".") {
+                ctx.fillStyle = "white";
+              } else {
+                ctx.fillStyle = "dodgerblue";
+              }
+              ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+            }
           }
-          ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+
+          i += chunkSize;
+          if (i >= grid.length) {
+            gridDrawn = true;
+          }
+        } else if (!shortestPathDrawn) {
+          let cost = traceShortestPath(grid);
+          console.log("cost: " + cost);
+          shortestPathDrawn = true;
         }
       }
-      let cost = traceShortestPath(grid);
-      console.log('cost: ' + cost);
+      loop();
+
+      // for (let row = 0; row < grid.length; row++) {
+      //   for (let col = 0; col < grid[0].length; col++) {
+      //     let char = grid[row][col];
+      //     if (char === "#") {
+      //       ctx.fillStyle = "darkslategrey";
+      //     } else if (char === ".") {
+      //       ctx.fillStyle = "white";
+      //     } else {
+      //       ctx.fillStyle = "dodgerblue";
+      //     }
+      //     ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+      //   }
+      // }
+      
+      // let cost = traceShortestPath(grid);
+      // console.log('cost: ' + cost);
 
       function traceShortestPath(grid) {
         const blockers = new Set(["#"]);
@@ -99,9 +139,11 @@
       }
 
       function expand(recursive, type) {
-        const output = Array(recursive.length * rooms['T'].mundaneGrid.length)
+        const output = Array(recursive.length * rooms["T"].mundaneGrid.length)
           .fill(null)
-          .map(() => Array(recursive.length * rooms['T'].mundaneGrid.length).fill(null));
+          .map(() =>
+            Array(recursive.length * rooms["T"].mundaneGrid.length).fill(null),
+          );
         for (let row = 0; row < recursive.length; row++) {
           for (let col = 0; col < recursive.length; col++) {
             let source = rooms[recursive[row][col]][`${type}Grid`];
@@ -117,9 +159,93 @@
         return output;
       }
 
-        let path = aStar([row, 0], [row, grid[0].length - 1], grid, blockers);
       function aStar(start, end, grid, blockers) {
         const startHeuristic = manhattanDist(start, end);
+        const openSet = {
+          [keyify(start)]: {
+            cost: 0,
+            heuristic: startHeuristic,
+            total: startHeuristic,
+            pos: start,
+            from: null,
+          },
+        };
+        const closedSet = new Set();
+
+        while (Object.keys(openSet).length > 0) {
+          let winnerPosKey = null;
+          let winnerTotal = Infinity;
+          let winnerHeuristic = Infinity;
+          for (let key in openSet) {
+            const candidate = openSet[key];
+            if (
+              candidate.total < winnerTotal ||
+              (candidate.total === winnerTotal &&
+                candidate.heuristic < winnerHeuristic)
+            ) {
+              winnerPosKey = key;
+              winnerTotal = candidate.total;
+              winnerHeuristic = candidate.heuristic;
+            }
+          }
+          if (winnerPosKey === null) {
+            throw new Error("oh god oh no");
+          }
+
+          const curr = openSet[winnerPosKey];
+          delete openSet[winnerPosKey];
+
+          const pos = curr.pos;
+          const cost = curr.cost;
+
+          if (winnerPosKey === keyify(end)) {
+            return curr;
+          }
+          closedSet.add(winnerPosKey);
+
+          let neighbors = [
+            [pos[0] + 1, pos[1]],
+            [pos[0] - 1, pos[1]],
+            [pos[0], pos[1] + 1],
+            [pos[0], pos[1] - 1],
+          ];
+          for (let neighbor of neighbors) {
+            let key = keyify(neighbor);
+            if (
+              closedSet.has(key) ||
+              !grid[neighbor[0]]?.[neighbor[1]] ||
+              blockers.has(grid[neighbor[0]][neighbor[1]])
+            ) {
+              continue;
+            }
+            let existing = openSet[key];
+            if (existing) {
+              if (cost + 1 < existing.cost) {
+                existing.cost = cost + 1;
+                existing.total = existing.heuristic + cost + 1;
+                existing.from = curr;
+              }
+            } else {
+              let heuristic = manhattanDist(neighbor, end);
+              openSet[key] = {
+                cost: cost + 1,
+                heuristic,
+                total: heuristic + cost + 1,
+                pos: neighbor,
+                from: curr,
+              };
+            }
+          }
+        }
+        return null;
+      }
+
+      function keyify(arr) {
+        return arr.join(":");
+      }
+
+      function manhattanDist(a, b) {
+        return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
       }
     </script>
   </body>
