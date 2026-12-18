@@ -1,19 +1,24 @@
 from collections import deque
 
+class BfsNode:
+    def __init__(self, pos: tuple[int, int], cost: int, from_node: BfsNode | None):
+        self.pos = pos
+        self.cost = cost
+        self.from_node = from_node
 
-def bfs(start: tuple[int, int], end: tuple[int, int], grid: list[list[str]], blockers: set[str]) -> int:
+def bfs(start: tuple[int, int], end: tuple[int, int], grid: list[list[str]], blockers: set[str]) -> BfsNode | None:
     """
     return shortest number of steps
     """
-    queue = deque()
-    queue.append([start, 0])
+    queue: deque[BfsNode] = deque()
+    queue.append(BfsNode(start, 0, None))
     seen = set([start])
     while len(queue) > 0:
         curr = queue.popleft()
-        pos = curr[0]
-        cost = curr[1]
+        pos = curr.pos
+        cost = curr.cost
         if pos == end:
-            return cost
+            return curr
         neighbors = [
             (pos[0] + 1, pos[1]),
             (pos[0] - 1, pos[1]),
@@ -26,9 +31,9 @@ def bfs(start: tuple[int, int], end: tuple[int, int], grid: list[list[str]], blo
                 neighbor not in seen and 
                 grid[neighbor[0]][neighbor[1]] not in blockers
             ):
-                queue.append([neighbor, cost + 1])
+                queue.append(BfsNode(neighbor, cost + 1, curr))
                 seen.add(neighbor)
-    return -1
+    return None
 
     
 def a_star(start, end, grid, blockers):

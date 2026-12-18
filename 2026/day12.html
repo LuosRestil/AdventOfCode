@@ -55,19 +55,79 @@
       // grid = expand(grid, "recursive");
       grid = expand(grid, "mundane");
 
-
-
-      console.log("expansion complete");
-
       canvas.width = cellSize * grid.length;
       canvas.height = cellSize * grid[0].length;
 
-      // 222, 1168, 6006, 30520
+      console.log("expansion complete");
 
       let chunkSize = 10;
       let i = 0;
       let gridDrawn = false;
       let shortestPathDrawn = false;
+
+      let img = new Image();
+      img.src = "inputs/day12.png";
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        drawOverlay();
+      };
+      img.onerror = () => {
+        loop();
+      }
+
+      // 222, 1168, 6006, 30520
+
+      function drawOverlay() {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        let overlayGrid = expand(rooms["T"].recursiveGrid, "recursive");
+        ctx.fillStyle = "yellow";
+        let roomSize = canvas.width / overlayGrid.length;
+        ctx.font = `bold 20px monospace`;
+        for (let row = 0; row < overlayGrid.length; row++) {
+          for (let col = 0; col < overlayGrid[0].length; col++) {
+            ctx.strokeStyle = "orange";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(
+              row * roomSize,
+              col * roomSize,
+              roomSize,
+              roomSize,
+            );
+            let centerX = row * roomSize + roomSize / 2;
+            let centerY = row * roomSize + roomSize / 2;
+            ctx.fillText(
+              overlayGrid[row][col],
+              centerX,
+              centerY,
+            );
+            ctx.strokeStyle = "black";
+            ctx.strokeText(overlayGrid[row][col], centerX, centerY);
+          }
+        }
+
+        overlayGrid = rooms["T"].recursiveGrid;
+        ctx.fillStyle = "dodgerblue";
+        roomSize = cellSize * overlayGrid.length * overlayGrid.length;
+        ctx.font = `bold ${cellSize * (roomSize / 10)}px monospace`;
+        for (let row = 0; row < overlayGrid.length; row++) {
+          for (let col = 0; col < overlayGrid[0].length; col++) {
+            ctx.strokeStyle = "red";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(row * roomSize, col * roomSize, roomSize, roomSize);
+            let centerX = row * roomSize + roomSize / 2;
+            let centerY = col * roomSize + roomSize / 2;
+            ctx.fillText(overlayGrid[row][col], centerX, centerY);
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 2;
+            ctx.strokeText(overlayGrid[row][col], centerX, centerY);
+          }
+        }
+      }
+
       function loop() {
         if (!gridDrawn || !shortestPathDrawn) {
           requestAnimationFrame(loop);
@@ -91,31 +151,25 @@
           i += chunkSize;
           if (i >= grid.length) {
             gridDrawn = true;
+            console.log("grid draw complete");
           }
         } else if (!shortestPathDrawn) {
           let cost = traceShortestPath(grid);
           console.log("cost: " + cost);
           shortestPathDrawn = true;
+          const pixels = ctx.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+          ).data;
+
+          let link = document.createElement("a");
+          link.download = "day12.png";
+          link.href = canvas.toDataURL();
+          link.click();
         }
       }
-      loop();
-
-      // for (let row = 0; row < grid.length; row++) {
-      //   for (let col = 0; col < grid[0].length; col++) {
-      //     let char = grid[row][col];
-      //     if (char === "#") {
-      //       ctx.fillStyle = "darkslategrey";
-      //     } else if (char === ".") {
-      //       ctx.fillStyle = "white";
-      //     } else {
-      //       ctx.fillStyle = "dodgerblue";
-      //     }
-      //     ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
-      //   }
-      // }
-      
-      // let cost = traceShortestPath(grid);
-      // console.log('cost: ' + cost);
 
       function traceShortestPath(grid) {
         const blockers = new Set(["#"]);
