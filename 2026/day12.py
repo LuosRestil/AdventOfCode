@@ -5,6 +5,11 @@ from collections import deque
 from input_helpers import readfile
 from utils import bfs, BfsNode, is_on_grid
 
+# 988832952477162 wrong
+# 992320612423308 wrong
+
+# G top bottom 29, bottom top 31
+
 
 def main():
     filename = 'day12.txt'
@@ -67,26 +72,43 @@ def main():
         from_dir = node[2]
         to_dir = node[3]
         if to_dir != None:
-            print(from_dir, to_dir)
-            node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost)
+            node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost) # type: ignore
 
     curr = rl_path
+    last_dir = None
     while curr != None:
         char = None
         if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
             char = tgrid[curr.pos[0]][curr.pos[1]]
-        rl_path_nodes.append([curr.pos, char, curr.cost, curr.detail['side']])
+        side = curr.detail['side']
+        other_side = side_opposites[last_dir] if last_dir is not None else None
+        rl_path_nodes.append([curr.pos, char, side, other_side, curr.cost])
+        last_dir = curr.detail['side']
         curr = curr.from_node
-    pprint.pp(lr_path_nodes)
-    print()
-    pprint.pp(rl_path_nodes)
+    rl_path_nodes.reverse()
+    for node in rl_path_nodes:
+        char = node[1]
+        from_dir = node[2]
+        to_dir = node[3]
+        if to_dir != None:
+            node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost) # type: ignore
+    # pprint.pp(lr_path_nodes)
+    # print()
+    # pprint.pp(rl_path_nodes)
+
+    lr_costs = [node[4] for node in lr_path_nodes if node[4] is not None][:-1]
+    rl_costs = list(reversed([node[4] for node in rl_path_nodes if node[4] is not None]))[1:]
+    
+    print(lr_costs)
+    print(rl_costs)
+
 
     # for i in range(9):
     #     for room in rooms.values():
     #         room.set_recursive_traversal_distances(rooms)
     #     for room in rooms.values():
-    #         room.traversal_distances = room.recursive_travel_distances
-    #     print(rooms['T'].traversal_distances['left']['right'].cost)
+    #         room.traversal_distances = room.recursive_traversal_distances
+    #     print(rooms['T'].traversal_distances['left']['right'].cost) # type: ignore
 
 
 class Room:
