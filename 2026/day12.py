@@ -45,7 +45,6 @@ def main():
         'bottom': 'top'
     }
     
-    tdists = rooms['T'].traversal_distances
     tgrid = rooms['T'].recursive_grid
     lr_path = rooms['T'].recursive_traversal_distances['left']['right']
     rl_path = rooms['T'].recursive_traversal_distances['right']['left']
@@ -59,11 +58,18 @@ def main():
             char = tgrid[curr.pos[0]][curr.pos[1]]
         side = curr.detail['side']
         other_side = side_opposites[last_dir] if last_dir is not None else None
-        move = tdists[side][other_side] if other_side is not None else None
-        move_cost = move.cost if move is not None else None
-        lr_path_nodes.append([curr.pos, char, side, other_side, move_cost, curr.cost])
+        lr_path_nodes.append([curr.pos, char, side, other_side, curr.cost])
         last_dir = curr.detail['side']
         curr = curr.from_node
+    lr_path_nodes.reverse()
+    for node in lr_path_nodes:
+        char = node[1]
+        from_dir = node[2]
+        to_dir = node[3]
+        if to_dir != None:
+            print(from_dir, to_dir)
+            node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost)
+
     curr = rl_path
     while curr != None:
         char = None
@@ -71,7 +77,7 @@ def main():
             char = tgrid[curr.pos[0]][curr.pos[1]]
         rl_path_nodes.append([curr.pos, char, curr.cost, curr.detail['side']])
         curr = curr.from_node
-    pprint.pp(list(reversed(lr_path_nodes)))
+    pprint.pp(lr_path_nodes)
     print()
     pprint.pp(rl_path_nodes)
 
