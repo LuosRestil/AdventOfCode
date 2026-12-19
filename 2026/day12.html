@@ -47,7 +47,7 @@
 
       let canvas = document.querySelector("canvas");
       let ctx = canvas.getContext("2d");
-      let cellSize = 1;
+      let cellSize = 2;
 
       let grid = expand(rooms["T"].recursiveGrid, "recursive");
       // grid = expand(grid, "recursive");
@@ -86,7 +86,7 @@
         let overlayGrid = expand(rooms["T"].recursiveGrid, "recursive");
         ctx.fillStyle = "yellow";
         let roomSize = canvas.width / overlayGrid.length;
-        ctx.font = `bold 20px monospace`;
+        ctx.font = `bold 24px monospace`;
         for (let row = 0; row < overlayGrid.length; row++) {
           for (let col = 0; col < overlayGrid[0].length; col++) {
             ctx.strokeStyle = "orange";
@@ -97,7 +97,7 @@
               roomSize,
               roomSize,
             );
-            let centerX = row * roomSize + roomSize / 2;
+            let centerX = col * roomSize + roomSize / 2;
             let centerY = row * roomSize + roomSize / 2;
             ctx.fillText(
               overlayGrid[row][col],
@@ -105,21 +105,23 @@
               centerY,
             );
             ctx.strokeStyle = "black";
+            ctx.lineWidth = 2;
             ctx.strokeText(overlayGrid[row][col], centerX, centerY);
           }
         }
 
         overlayGrid = rooms["T"].recursiveGrid;
+        console.log(overlayGrid.map(row => row.join('')).join('\n'));
         ctx.fillStyle = "dodgerblue";
-        roomSize = cellSize * overlayGrid.length * overlayGrid.length;
+        roomSize = canvas.width / overlayGrid.length;
         ctx.font = `bold ${cellSize * (roomSize / 10)}px monospace`;
         for (let row = 0; row < overlayGrid.length; row++) {
           for (let col = 0; col < overlayGrid[0].length; col++) {
             ctx.strokeStyle = "red";
             ctx.lineWidth = 2;
             ctx.strokeRect(row * roomSize, col * roomSize, roomSize, roomSize);
-            let centerX = row * roomSize + roomSize / 2;
-            let centerY = col * roomSize + roomSize / 2;
+            let centerX = col * roomSize + roomSize / 2;
+            let centerY = row * roomSize + roomSize / 2;
             ctx.fillText(overlayGrid[row][col], centerX, centerY);
             ctx.strokeStyle = "black";
             ctx.lineWidth = 2;

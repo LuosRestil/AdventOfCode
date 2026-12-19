@@ -1,8 +1,9 @@
 import time
 import pprint
+import json
 from collections import deque
 from input_helpers import readfile
-from utils import bfs, BfsNode
+from utils import bfs, BfsNode, is_on_grid
 
 
 def main():
@@ -22,12 +23,64 @@ def main():
 
         room = Room(name, recursive_grid, mundane_grid, rooms)
         room.set_doors()
-        room.set_mundane_traversal_distances()
+        room.set_traversal_distances()
         rooms[name] = room
 
-    for name, room in rooms.items():
-        print(name)
-        pprint.pp(room.mundane_traversal_distances)
+    for room in rooms.values():
+        room.set_recursive_traversal_distances(rooms)
+
+    # for name, room in rooms.items():
+    #     print("#####")
+    #     print("#####")
+    #     print(name)
+    #     trav_dist = room.traversal_distances
+    #     for direction, val in trav_dist.items():
+    #         for other_dir, node in val.items():
+    #             print(direction, other_dir, node.cost if node is not None else 'None')
+
+    side_opposites = {
+        'left': 'right',
+        'right': 'left',
+        'top': 'bottom',
+        'bottom': 'top'
+    }
+    
+    tdists = rooms['T'].traversal_distances
+    tgrid = rooms['T'].recursive_grid
+    lr_path = rooms['T'].recursive_traversal_distances['left']['right']
+    rl_path = rooms['T'].recursive_traversal_distances['right']['left']
+    lr_path_nodes = []
+    rl_path_nodes = []
+    curr = lr_path
+    last_dir = None
+    while curr != None:
+        char = None
+        if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
+            char = tgrid[curr.pos[0]][curr.pos[1]]
+        side = curr.detail['side']
+        other_side = side_opposites[last_dir] if last_dir is not None else None
+        move = tdists[side][other_side] if other_side is not None else None
+        move_cost = move.cost if move is not None else None
+        lr_path_nodes.append([curr.pos, char, side, other_side, move_cost, curr.cost])
+        last_dir = curr.detail['side']
+        curr = curr.from_node
+    curr = rl_path
+    while curr != None:
+        char = None
+        if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
+            char = tgrid[curr.pos[0]][curr.pos[1]]
+        rl_path_nodes.append([curr.pos, char, curr.cost, curr.detail['side']])
+        curr = curr.from_node
+    pprint.pp(list(reversed(lr_path_nodes)))
+    print()
+    pprint.pp(rl_path_nodes)
+
+    # for i in range(9):
+    #     for room in rooms.values():
+    #         room.set_recursive_traversal_distances(rooms)
+    #     for room in rooms.values():
+    #         room.traversal_distances = room.recursive_travel_distances
+    #     print(rooms['T'].traversal_distances['left']['right'].cost)
 
 
 class Room:
@@ -52,77 +105,97 @@ class Room:
             if mg[i][-1] == '.':
                 self.right = (i, len(mg[0]) - 1)
 
-    def set_mundane_traversal_distances(self):
+    def set_traversal_distances(self):
         blockers = set(['#'])
-        left_top = bfs(self.left, self.top, self.mundane_grid, blockers)
-        left_right = bfs(self.left, self.right, self.mundane_grid, blockers)
-        left_bottom = bfs(self.left, self.bottom, self.mundane_grid, blockers)
-        bottom_right = bfs(self.bottom, self.right,
-                           self.mundane_grid, blockers)
-        bottom_top = bfs(self.bottom, self.top, self.mundane_grid, blockers)
-        right_top = bfs(self.right, self.top, self.mundane_grid, blockers)
-
-        self.mundane_traversal_distances = {
+        self.traversal_distances = {
             'left': {
-                'top': (left_top.cost + 1 if left_top is not None else left_top),
-                'right': (left_right.cost + 1 if left_right is not None else left_right),
-                'bottom': (left_bottom.cost + 1 if left_bottom is not None else left_bottom),
+                'top': bfs(self.left, (self.top[0] - 1, self.top[1]), self.mundane_grid, blockers),
+                'right': bfs(self.left, (self.right[0], self.right[1] + 1), self.mundane_grid, blockers),
+                'bottom': bfs(self.left, (self.bottom[0] + 1, self.bottom[1]), self.mundane_grid, blockers),
             },
             'right': {
-                'left': (left_right.cost + 1 if left_right is not None else left_right),
-                'top': (right_top.cost + 1 if right_top is not None else right_top),
-                'bottom': (bottom_right.cost + 1 if bottom_right is not None else bottom_right),
+                'left': bfs(self.right, (self.left[0], self.left[1] - 1), self.mundane_grid, blockers),
+                'top': bfs(self.right, (self.top[0] - 1, self.top[1]), self.mundane_grid, blockers),
+                'bottom': bfs(self.right, (self.bottom[0] + 1, self.bottom[1]), self.mundane_grid, blockers),
             },
             'top': {
-                'left': (left_top.cost + 1 if left_top is not None else left_top),
-                'right': (right_top.cost + 1 if right_top is not None else right_top),
-                'bottom': (bottom_top.cost + 1 if bottom_top is not None else bottom_top),
+                'left': bfs(self.top, (self.left[0], self.left[1] - 1), self.mundane_grid, blockers),
+                'right': bfs(self.top, (self.right[0], self.right[1] + 1), self.mundane_grid, blockers),
+                'bottom': bfs(self.top, (self.bottom[0], self.bottom[1] + 1), self.mundane_grid, blockers),
             },
             'bottom': {
-                'left': (left_bottom.cost + 1 if left_bottom is not None else left_bottom),
-                'right': (bottom_right.cost + 1 if bottom_right is not None else bottom_right),
-                'top': (bottom_top.cost + 1 if bottom_top is not None else bottom_top),
+                'left': bfs(self.bottom, (self.left[0], self.left[1] - 1), self.mundane_grid, blockers),
+                'right': bfs(self.bottom, (self.right[0], self.right[1] + 1), self.mundane_grid, blockers),
+                'top': bfs(self.bottom, (self.top[0] - 1, self.top[1]), self.mundane_grid, blockers),
             }
         }
 
-    def set_recursive_traversal_distances(self):
-        blockers = set()
-        left_top = first_recursive_mode_bfs(self.left, self.top, self.mundane_grid)
-        left_right = first_recursive_mode_bfs(self.left, self.right, self.mundane_grid)
-        left_bottom = first_recursive_mode_bfs(self.left, self.bottom, self.mundane_grid)
-        bottom_right = first_recursive_mode_bfs(self.bottom, self.right, self.mundane_grid)
-        bottom_top = first_recursive_mode_bfs(self.bottom, self.top, self.mundane_grid)
-        right_top = first_recursive_mode_bfs(self.right, self.top, self.mundane_grid)
+    def set_recursive_traversal_distances(self, rooms):
+        self.recursive_traversal_distances = {
+            'left': {
+                'top': bfs_recursive_mode(self.left, (self.top[0] - 1, self.top[1]), self.recursive_grid, rooms, 'left'),
+                'right': bfs_recursive_mode(self.left, (self.right[0], self.right[1] + 1), self.recursive_grid, rooms,  'left'),
+                'bottom': bfs_recursive_mode(self.left, (self.bottom[0] + 1, self.bottom[1]), self.recursive_grid, rooms, 'left'),
+            },
+            'right': {
+                'left': bfs_recursive_mode(self.right, (self.left[0], self.left[1] - 1), self.recursive_grid, rooms, 'right'),
+                'top': bfs_recursive_mode(self.right, (self.top[0] - 1, self.top[1]), self.recursive_grid, rooms, 'right'),
+                'bottom': bfs_recursive_mode(self.right, (self.bottom[0] + 1, self.bottom[1]), self.recursive_grid, rooms, 'right'),
+            },
+            'top': {
+                'left': bfs_recursive_mode(self.top, (self.left[0], self.left[1] - 1), self.recursive_grid, rooms, 'top'),
+                'right': bfs_recursive_mode(self.top, (self.right[0], self.right[1] + 1), self.recursive_grid, rooms, 'top'),
+                'bottom': bfs_recursive_mode(self.top, (self.bottom[0], self.bottom[1] + 1), self.recursive_grid, rooms, 'top'),
+            },
+            'bottom': {
+                'left': bfs_recursive_mode(self.bottom, (self.left[0], self.left[1] - 1), self.recursive_grid, rooms, 'bottom'),
+                'right': bfs_recursive_mode(self.bottom, (self.right[0], self.right[1] + 1), self.recursive_grid, rooms, 'bottom'),
+                'top': bfs_recursive_mode(self.bottom, (self.top[0] - 1, self.top[1]), self.recursive_grid, rooms, 'bottom'),
+            }
+        }
 
 
-def first_recursive_mode_bfs(start: tuple[int, int], end: tuple[int, int], grid: list[list[str]]) -> BfsNode | None:
+def bfs_recursive_mode(start: tuple[int, int], end: tuple[int, int], grid: list[list[str]], rooms: dict[str, Room], side: str) -> BfsNode | None:
     queue: deque[BfsNode] = deque()
-    queue.append(BfsNode(start, 0, None))
+    queue.append(BfsNode(start, 0, None, {'side': side}))
     seen = set([start])
+    side_opposites = {
+        'left': 'right',
+        'right': 'left',
+        'top': 'bottom',
+        'bottom': 'top'
+    }
     while len(queue) > 0:
         curr = queue.popleft()
         pos = curr.pos
         cost = curr.cost
+        side = curr.detail['side']
         if pos == end:
-            return curr # plus cost to exit
-        neighbors = [
-            (pos[0] + 1, pos[1]),
-            (pos[0] - 1, pos[1]),
-            (pos[0], pos[1] + 1),
-            (pos[0], pos[1] - 1),
-        ]
-        for neighbor in neighbors:
+            return curr  # plus cost to exit
+        neighbors = {
+            'top': (pos[0] - 1, pos[1]),
+            'bottom': (pos[0] + 1, pos[1]),
+            'left': (pos[0], pos[1] - 1),
+            'right': (pos[0], pos[1] + 1),
+        }
+        room_name = grid[pos[0]][pos[1]]
+        room = rooms[room_name]
+        traversal_map = room.traversal_distances
+        for direction, neighbor in neighbors.items():
+            if side == direction:
+                continue
+            traversal = traversal_map[side][direction]
             if (
-                is_on_grid(neighbor[0], neighbor[1], grid) and
-                neighbor not in seen
+                traversal == None or
+                neighbor in seen or
+                (neighbor != end and not is_on_grid(
+                    neighbor[0], neighbor[1], grid))
             ):
-                queue.append(BfsNode(neighbor, cost + 1, curr))
-                seen.add(neighbor)
+                continue
+            queue.append(BfsNode(neighbor, cost + traversal.cost,
+                         curr, {'side': side_opposites[direction]}))
+            seen.add(neighbor)
     return None
-
-
-def is_on_grid(grid, row, col):
-    return row >= 0 and col >= 0 and row < len(grid) and col < len(grid[0])
 
 
 if __name__ == "__main__":
