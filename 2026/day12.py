@@ -1,19 +1,7 @@
 import time
-import pprint
-import json
 from collections import deque
 from input_helpers import readfile
 from utils import bfs, BfsNode, is_on_grid
-
-# 988832952477162 wrong
-# 992320612423308 wrong
-# 990891338796325 wrong
-
-# 39410 is the correct cost of the first expansion
-# all levels of expansion follow the same path
-# during recursive traversal, path is correct, costs are not
-# solve the costs, solve the puzzle
-# why does this work for the example input???
 
 
 def main():
@@ -35,82 +23,6 @@ def main():
         room.set_doors()
         room.set_traversal_distances()
         rooms[name] = room
-
-    for room in rooms.values():
-        room.set_recursive_traversal_distances(rooms)
-    for room in rooms.values():
-        room.traversal_distances = room.recursive_traversal_distances
-    for room in rooms.values():
-        room.set_recursive_traversal_distances(rooms)
-
-    # for name, room in rooms.items():
-    #     print("#####")
-    #     print("#####")
-    #     print(name)
-    #     trav_dist = room.traversal_distances
-    #     for direction, val in trav_dist.items():
-    #         for other_dir, node in val.items():
-    #             print(direction, other_dir, node.cost if node is not None else 'None')
-
-    side_opposites = {
-        'left': 'right',
-        'right': 'left',
-        'top': 'bottom',
-        'bottom': 'top'
-    }
-    
-    tgrid = rooms['T'].recursive_grid
-    lr_path = rooms['T'].recursive_traversal_distances['left']['right']
-    rl_path = rooms['T'].recursive_traversal_distances['right']['left']
-    lr_path_nodes = []
-    rl_path_nodes = []
-    curr = lr_path
-    last_dir = None
-    while curr != None:
-        char = None
-        if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
-            char = tgrid[curr.pos[0]][curr.pos[1]]
-        side = curr.detail['side']
-        other_side = side_opposites[last_dir] if last_dir is not None else None
-        lr_path_nodes.append([curr.pos, char, side, other_side, curr.cost])
-        last_dir = curr.detail['side']
-        curr = curr.from_node
-    lr_path_nodes.reverse()
-    for node in lr_path_nodes:
-        char = node[1]
-        from_dir = node[2]
-        to_dir = node[3]
-        if to_dir != None:
-            node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost) # type: ignore
-
-    curr = rl_path
-    last_dir = None
-    while curr != None:
-        char = None
-        if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
-            char = tgrid[curr.pos[0]][curr.pos[1]]
-        side = curr.detail['side']
-        other_side = side_opposites[last_dir] if last_dir is not None else None
-        rl_path_nodes.append([curr.pos, char, side, other_side, curr.cost])
-        last_dir = curr.detail['side']
-        curr = curr.from_node
-    rl_path_nodes.reverse()
-    for node in rl_path_nodes:
-        char = node[1]
-        from_dir = node[2]
-        to_dir = node[3]
-        if to_dir != None:
-            node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost) # type: ignore
-    pprint.pp(lr_path_nodes)
-    print()
-    pprint.pp(rl_path_nodes)
-
-    lr_costs = [node[4] for node in lr_path_nodes if node[4] is not None][:-1]
-    rl_costs = list(reversed([node[4] for node in rl_path_nodes if node[4] is not None]))[1:]
-    
-    print(lr_costs)
-    print(rl_costs)
-
 
     for i in range(9):
         for room in rooms.values():
@@ -183,7 +95,7 @@ class Room:
             'top': {
                 'left': bfs_recursive_mode(self.top, (self.left[0], self.left[1] - 1), self.recursive_grid, rooms, 'top'),
                 'right': bfs_recursive_mode(self.top, (self.right[0], self.right[1] + 1), self.recursive_grid, rooms, 'top'),
-                'bottom': bfs_recursive_mode(self.top, (self.bottom[0], self.bottom[1] + 1), self.recursive_grid, rooms, 'top'),
+                'bottom': bfs_recursive_mode(self.top, (self.bottom[0] + 1, self.bottom[1]), self.recursive_grid, rooms, 'top'),
             },
             'bottom': {
                 'left': bfs_recursive_mode(self.bottom, (self.left[0], self.left[1] - 1), self.recursive_grid, rooms, 'bottom'),
