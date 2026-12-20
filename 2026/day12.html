@@ -23,10 +23,7 @@
     </style>
   </head>
   <body>
-    <div id="canvasholder">
-      <canvas id="canvas1"></canvas>
-      <canvas id="canvas2"></canvas>
-    </div>
+    <canvas></canvas>
     <script type="module">
       import { aStarGrid, arrEq, getNeighbors, isOnGrid } from "../utils.js";
 
@@ -52,171 +49,120 @@
         rooms[name] = room;
       }
 
-      let grid = rooms["G"].mundaneGrid;
-      let tb = bfs(
-        [0, Math.floor(grid.length / 2)],
-        [grid.length, Math.floor(grid.length / 2)],
-        grid,
-        new Set(["#"]),
-      );
-      let bt = bfs(
-        [grid.length - 1, Math.floor(grid.length / 2)],
-        [-1, Math.floor(grid.length / 2)],
-        grid,
-        new Set(["#"]),
-      );
-
-      let c1 = document.getElementById("canvas1");
-      c1.width = 190;
-      c1.height = 190;
-      let ctx1 = c1.getContext("2d");
-
-      let c2 = document.getElementById("canvas2");
-      c2.width = 190;
-      c2.height = 190;
-      let ctx2 = c2.getContext("2d");
-
-      draw(grid, tb, ctx1);
-      draw(grid, bt, ctx2);
-
-      function draw(grid, path, ctx) {
-        for (let i = 0; i < grid.length; i++) {
-          for (let j = 0; j < grid[0].length; j++) {
-            let char = grid[i][j];
-            if (char === "#") {
-              ctx.fillStyle = "slategrey";
-            } else {
-              ctx.fillStyle = "white";
-            }
-            ctx.fillRect(j * 10, i * 10, 10, 10);
-          }
-        }
-
-        if (!path) return;
-        console.log(path.cost);
-        ctx.fillStyle = 'orange';
-        let curr = path;
-        while (curr) {
-          let pos = curr.pos;
-          ctx.fillRect(pos[1] * 10, pos[0] * 10, 10, 10);
-          curr = curr.from;
-        }
-      }
-
-      function bfs(start, end, grid, blockers) {
-        const queue = [{ pos: start, cost: 0, from: null }];
-        const seen = Array(grid.length)
-          .fill(null)
-          .map(() => Array(grid[0].length).fill(false));
-        while (queue.length) {
-          const curr = queue.shift();
-          const pos = curr.pos;
-          const cost = curr.cost;
-          if (arrEq(pos, end)) {
-            return curr;
-          }
-          let neighbors = getNeighbors(pos);
-          for (let neighbor of neighbors) {
-            if (
-              seen[neighbor[0]]?.[neighbor[1]] ||
-              blockers.has(grid[neighbor[0]]?.[neighbor[1]]) ||
-              (!isOnGrid(grid, neighbor) && !arrEq(neighbor, end))
-            ) {
-              continue;
-            }
-            queue.push({ pos: neighbor, cost: cost + 1, from: curr });
-            if (!arrEq(neighbor, end)) {
-              seen[neighbor[0]][neighbor[1]] = true;
-            }
-          }
-        }
-        return null;
-      }
-
-      // let canvas = document.querySelector("canvas");
-      // let ctx = canvas.getContext("2d");
-      // let cellSize = 2;
-
-      // let grid = expand(rooms["T"].recursiveGrid, "recursive");
-      // // grid = expand(grid, "recursive");
-      // // grid = expand(grid, "recursive");
-      // // grid = expand(grid, "recursive");
-      // grid = expand(grid, "mundane");
-
-      // canvas.width = cellSize * grid.length;
-      // canvas.height = cellSize * grid[0].length;
-
-      // console.log("expansion complete");
-
-      // let chunkSize = 10;
-      // let i = 0;
-      // let gridDrawn = false;
-      // let shortestPathDrawn = false;
-
-      // let img = new Image();
-      // img.src = "inputs/day12.png";
-      // img.onload = () => {
-      //   canvas.width = img.width;
-      //   canvas.height = img.height;
-      //   ctx.drawImage(img, 0, 0);
-      //   drawOverlay();
-      // };
-      // img.onerror = () => {
-      //   loop();
+      // function bfs(start, end, grid, blockers) {
+      //   const queue = [{ pos: start, cost: 0, from: null }];
+      //   const seen = Array(grid.length)
+      //     .fill(null)
+      //     .map(() => Array(grid[0].length).fill(false));
+      //   while (queue.length) {
+      //     const curr = queue.shift();
+      //     const pos = curr.pos;
+      //     const cost = curr.cost;
+      //     if (arrEq(pos, end)) {
+      //       return curr;
+      //     }
+      //     let neighbors = getNeighbors(pos);
+      //     for (let neighbor of neighbors) {
+      //       if (
+      //         seen[neighbor[0]]?.[neighbor[1]] ||
+      //         blockers.has(grid[neighbor[0]]?.[neighbor[1]]) ||
+      //         (!isOnGrid(grid, neighbor) && !arrEq(neighbor, end))
+      //       ) {
+      //         continue;
+      //       }
+      //       queue.push({ pos: neighbor, cost: cost + 1, from: curr });
+      //       if (!arrEq(neighbor, end)) {
+      //         seen[neighbor[0]][neighbor[1]] = true;
+      //       }
+      //     }
+      //   }
+      //   return null;
       // }
+
+      let canvas = document.querySelector("canvas");
+      let ctx = canvas.getContext("2d");
+      let cellSize = 2;
+
+      let grid = expand(rooms["T"].recursiveGrid, "recursive");
+      // grid = expand(grid, "recursive");
+      // grid = expand(grid, "recursive");
+      // grid = expand(grid, "recursive");
+      grid = expand(grid, "mundane");
+
+      canvas.width = cellSize * grid.length;
+      canvas.height = cellSize * grid[0].length;
+
+      console.log("expansion complete");
+
+      let chunkSize = 10;
+      let i = 0;
+      let gridDrawn = false;
+      let shortestPathDrawn = false;
+
+      let img = new Image();
+      img.src = "inputs/day12.png";
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        drawOverlay();
+      };
+      img.onerror = () => {
+        loop();
+      }
 
       // // 222, 1168, 6006, 30520
 
-      // function drawOverlay() {
-      //   ctx.textAlign = "center";
-      //   ctx.textBaseline = "middle";
+      function drawOverlay() {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
 
-      //   let overlayGrid = expand(rooms["T"].recursiveGrid, "recursive");
-      //   ctx.fillStyle = "yellow";
-      //   let roomSize = canvas.width / overlayGrid.length;
-      //   ctx.font = `bold 24px monospace`;
-      //   for (let row = 0; row < overlayGrid.length; row++) {
-      //     for (let col = 0; col < overlayGrid[0].length; col++) {
-      //       ctx.strokeStyle = "orange";
-      //       ctx.lineWidth = 1;
-      //       ctx.strokeRect(
-      //         row * roomSize,
-      //         col * roomSize,
-      //         roomSize,
-      //         roomSize,
-      //       );
-      //       let centerX = col * roomSize + roomSize / 2;
-      //       let centerY = row * roomSize + roomSize / 2;
-      //       ctx.fillText(
-      //         overlayGrid[row][col],
-      //         centerX,
-      //         centerY,
-      //       );
-      //       ctx.strokeStyle = "black";
-      //       ctx.lineWidth = 2;
-      //       ctx.strokeText(overlayGrid[row][col], centerX, centerY);
-      //     }
-      //   }
+        let overlayGrid = expand(rooms["T"].recursiveGrid, "recursive");
+        ctx.fillStyle = "yellow";
+        let roomSize = canvas.width / overlayGrid.length;
+        ctx.font = `bold 24px monospace`;
+        for (let row = 0; row < overlayGrid.length; row++) {
+          for (let col = 0; col < overlayGrid[0].length; col++) {
+            ctx.strokeStyle = "orange";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(
+              row * roomSize,
+              col * roomSize,
+              roomSize,
+              roomSize,
+            );
+            let centerX = col * roomSize + roomSize / 2;
+            let centerY = row * roomSize + roomSize / 2;
+            ctx.fillText(
+              overlayGrid[row][col],
+              centerX,
+              centerY,
+            );
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 2;
+            ctx.strokeText(overlayGrid[row][col], centerX, centerY);
+          }
+        }
 
-      //   overlayGrid = rooms["T"].recursiveGrid;
-      //   console.log(overlayGrid.map(row => row.join('')).join('\n'));
-      //   ctx.fillStyle = "dodgerblue";
-      //   roomSize = canvas.width / overlayGrid.length;
-      //   ctx.font = `bold ${cellSize * (roomSize / 10)}px monospace`;
-      //   for (let row = 0; row < overlayGrid.length; row++) {
-      //     for (let col = 0; col < overlayGrid[0].length; col++) {
-      //       ctx.strokeStyle = "red";
-      //       ctx.lineWidth = 2;
-      //       ctx.strokeRect(row * roomSize, col * roomSize, roomSize, roomSize);
-      //       let centerX = col * roomSize + roomSize / 2;
-      //       let centerY = row * roomSize + roomSize / 2;
-      //       ctx.fillText(overlayGrid[row][col], centerX, centerY);
-      //       ctx.strokeStyle = "black";
-      //       ctx.lineWidth = 2;
-      //       ctx.strokeText(overlayGrid[row][col], centerX, centerY);
-      //     }
-      //   }
-      // }
+        overlayGrid = rooms["T"].recursiveGrid;
+        console.log(overlayGrid.map(row => row.join('')).join('\n'));
+        ctx.fillStyle = "dodgerblue";
+        roomSize = canvas.width / overlayGrid.length;
+        ctx.font = `bold ${cellSize * (roomSize / 10)}px monospace`;
+        for (let row = 0; row < overlayGrid.length; row++) {
+          for (let col = 0; col < overlayGrid[0].length; col++) {
+            ctx.strokeStyle = "red";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(row * roomSize, col * roomSize, roomSize, roomSize);
+            let centerX = col * roomSize + roomSize / 2;
+            let centerY = row * roomSize + roomSize / 2;
+            ctx.fillText(overlayGrid[row][col], centerX, centerY);
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 2;
+            ctx.strokeText(overlayGrid[row][col], centerX, centerY);
+          }
+        }
+      }
 
       // function loop() {
       //   if (!gridDrawn || !shortestPathDrawn) {
@@ -261,128 +207,128 @@
       //   }
       // }
 
-      // function traceShortestPath(grid) {
-      //   const blockers = new Set(["#"]);
-      //   let row = Math.floor(grid.length / 2);
-      //   let path = aStar([row, 0], [row, grid[0].length - 1], grid, blockers);
+      function traceShortestPath(grid) {
+        const blockers = new Set(["#"]);
+        let row = Math.floor(grid.length / 2);
+        let path = aStar([row, 0], [row, grid[0].length - 1], grid, blockers);
 
-      //   let cost = path.cost;
+        let cost = path.cost;
 
-      //   let curr = path;
-      //   ctx.fillStyle = "red";
-      //   while (curr) {
-      //     ctx.fillRect(
-      //       curr.pos[1] * cellSize,
-      //       curr.pos[0] * cellSize,
-      //       cellSize,
-      //       cellSize,
-      //     );
-      //     curr = curr.from;
-      //   }
-      //   return cost;
-      // }
+        let curr = path;
+        ctx.fillStyle = "red";
+        while (curr) {
+          ctx.fillRect(
+            curr.pos[1] * cellSize,
+            curr.pos[0] * cellSize,
+            cellSize,
+            cellSize,
+          );
+          curr = curr.from;
+        }
+        return cost;
+      }
 
-      // function expand(recursive, type) {
-      //   const output = Array(recursive.length * rooms["T"].mundaneGrid.length)
-      //     .fill(null)
-      //     .map(() =>
-      //       Array(recursive.length * rooms["T"].mundaneGrid.length).fill(null),
-      //     );
-      //   for (let row = 0; row < recursive.length; row++) {
-      //     for (let col = 0; col < recursive.length; col++) {
-      //       let source = rooms[recursive[row][col]][`${type}Grid`];
-      //       let destinationRow = row * source.length;
-      //       let destinationCol = col * source.length;
-      //       for (let i = 0; i < source.length; i++) {
-      //         for (let j = 0; j < source[0].length; j++) {
-      //           output[destinationRow + i][destinationCol + j] = source[i][j];
-      //         }
-      //       }
-      //     }
-      //   }
-      //   return output;
-      // }
+      function expand(recursive, type) {
+        const output = Array(recursive.length * rooms["T"].mundaneGrid.length)
+          .fill(null)
+          .map(() =>
+            Array(recursive.length * rooms["T"].mundaneGrid.length).fill(null),
+          );
+        for (let row = 0; row < recursive.length; row++) {
+          for (let col = 0; col < recursive.length; col++) {
+            let source = rooms[recursive[row][col]][`${type}Grid`];
+            let destinationRow = row * source.length;
+            let destinationCol = col * source.length;
+            for (let i = 0; i < source.length; i++) {
+              for (let j = 0; j < source[0].length; j++) {
+                output[destinationRow + i][destinationCol + j] = source[i][j];
+              }
+            }
+          }
+        }
+        return output;
+      }
 
-      // function aStar(start, end, grid, blockers) {
-      //   const startHeuristic = manhattanDist(start, end);
-      //   const openSet = {
-      //     [keyify(start)]: {
-      //       cost: 0,
-      //       heuristic: startHeuristic,
-      //       total: startHeuristic,
-      //       pos: start,
-      //       from: null,
-      //     },
-      //   };
-      //   const closedSet = new Set();
+      function aStar(start, end, grid, blockers) {
+        const startHeuristic = manhattanDist(start, end);
+        const openSet = {
+          [keyify(start)]: {
+            cost: 0,
+            heuristic: startHeuristic,
+            total: startHeuristic,
+            pos: start,
+            from: null,
+          },
+        };
+        const closedSet = new Set();
 
-      //   while (Object.keys(openSet).length > 0) {
-      //     let winnerPosKey = null;
-      //     let winnerTotal = Infinity;
-      //     let winnerHeuristic = Infinity;
-      //     for (let key in openSet) {
-      //       const candidate = openSet[key];
-      //       if (
-      //         candidate.total < winnerTotal ||
-      //         (candidate.total === winnerTotal &&
-      //           candidate.heuristic < winnerHeuristic)
-      //       ) {
-      //         winnerPosKey = key;
-      //         winnerTotal = candidate.total;
-      //         winnerHeuristic = candidate.heuristic;
-      //       }
-      //     }
-      //     if (winnerPosKey === null) {
-      //       throw new Error("oh god oh no");
-      //     }
+        while (Object.keys(openSet).length > 0) {
+          let winnerPosKey = null;
+          let winnerTotal = Infinity;
+          let winnerHeuristic = Infinity;
+          for (let key in openSet) {
+            const candidate = openSet[key];
+            if (
+              candidate.total < winnerTotal ||
+              (candidate.total === winnerTotal &&
+                candidate.heuristic < winnerHeuristic)
+            ) {
+              winnerPosKey = key;
+              winnerTotal = candidate.total;
+              winnerHeuristic = candidate.heuristic;
+            }
+          }
+          if (winnerPosKey === null) {
+            throw new Error("oh god oh no");
+          }
 
-      //     const curr = openSet[winnerPosKey];
-      //     delete openSet[winnerPosKey];
+          const curr = openSet[winnerPosKey];
+          delete openSet[winnerPosKey];
 
-      //     const pos = curr.pos;
-      //     const cost = curr.cost;
+          const pos = curr.pos;
+          const cost = curr.cost;
 
-      //     if (winnerPosKey === keyify(end)) {
-      //       return curr;
-      //     }
-      //     closedSet.add(winnerPosKey);
+          if (winnerPosKey === keyify(end)) {
+            return curr;
+          }
+          closedSet.add(winnerPosKey);
 
-      //     let neighbors = [
-      //       [pos[0] + 1, pos[1]],
-      //       [pos[0] - 1, pos[1]],
-      //       [pos[0], pos[1] + 1],
-      //       [pos[0], pos[1] - 1],
-      //     ];
-      //     for (let neighbor of neighbors) {
-      //       let key = keyify(neighbor);
-      //       if (
-      //         closedSet.has(key) ||
-      //         !grid[neighbor[0]]?.[neighbor[1]] ||
-      //         blockers.has(grid[neighbor[0]][neighbor[1]])
-      //       ) {
-      //         continue;
-      //       }
-      //       let existing = openSet[key];
-      //       if (existing) {
-      //         if (cost + 1 < existing.cost) {
-      //           existing.cost = cost + 1;
-      //           existing.total = existing.heuristic + cost + 1;
-      //           existing.from = curr;
-      //         }
-      //       } else {
-      //         let heuristic = manhattanDist(neighbor, end);
-      //         openSet[key] = {
-      //           cost: cost + 1,
-      //           heuristic,
-      //           total: heuristic + cost + 1,
-      //           pos: neighbor,
-      //           from: curr,
-      //         };
-      //       }
-      //     }
-      //   }
-      //   return null;
-      // }
+          let neighbors = [
+            [pos[0] + 1, pos[1]],
+            [pos[0] - 1, pos[1]],
+            [pos[0], pos[1] + 1],
+            [pos[0], pos[1] - 1],
+          ];
+          for (let neighbor of neighbors) {
+            let key = keyify(neighbor);
+            if (
+              closedSet.has(key) ||
+              !grid[neighbor[0]]?.[neighbor[1]] ||
+              blockers.has(grid[neighbor[0]][neighbor[1]])
+            ) {
+              continue;
+            }
+            let existing = openSet[key];
+            if (existing) {
+              if (cost + 1 < existing.cost) {
+                existing.cost = cost + 1;
+                existing.total = existing.heuristic + cost + 1;
+                existing.from = curr;
+              }
+            } else {
+              let heuristic = manhattanDist(neighbor, end);
+              openSet[key] = {
+                cost: cost + 1,
+                heuristic,
+                total: heuristic + cost + 1,
+                pos: neighbor,
+                from: curr,
+              };
+            }
+          }
+        }
+        return null;
+      }
 
       function keyify(arr) {
         return arr.join(":");

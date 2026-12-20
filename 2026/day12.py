@@ -7,8 +7,12 @@ from utils import bfs, BfsNode, is_on_grid
 
 # 988832952477162 wrong
 # 992320612423308 wrong
+# 990891338796325 wrong
 
-# G top bottom 29, bottom top 31
+# 39410 is the correct cost of the first expansion
+# all levels of expansion follow the same path
+# during recursive traversal, path is correct, costs are not
+# solve the costs, solve the puzzle
 
 
 def main():
@@ -31,15 +35,12 @@ def main():
         room.set_traversal_distances()
         rooms[name] = room
 
-    print(rooms['G'].traversal_distances['top']['bottom'].cost)
-    print(rooms['G'].traversal_distances['bottom']['top'].cost)
-
-    blockers = set(['#'])
-    print(bfs(rooms['G'].top, (rooms['G'].bottom[0], rooms['G'].bottom[1] + 1), rooms['G'].mundane_grid, blockers).cost)
-    print(bfs(rooms['G'].bottom, (rooms['G'].top[0], rooms['G'].top[1] - 1), rooms['G'].mundane_grid, blockers).cost)
-
-    # for room in rooms.values():
-    #     room.set_recursive_traversal_distances(rooms)
+    for room in rooms.values():
+        room.set_recursive_traversal_distances(rooms)
+    for room in rooms.values():
+        room.traversal_distances = room.recursive_traversal_distances
+    for room in rooms.values():
+        room.set_recursive_traversal_distances(rooms)
 
     # for name, room in rooms.items():
     #     print("#####")
@@ -50,72 +51,73 @@ def main():
     #         for other_dir, node in val.items():
     #             print(direction, other_dir, node.cost if node is not None else 'None')
 
-    # side_opposites = {
-    #     'left': 'right',
-    #     'right': 'left',
-    #     'top': 'bottom',
-    #     'bottom': 'top'
-    # }
+    side_opposites = {
+        'left': 'right',
+        'right': 'left',
+        'top': 'bottom',
+        'bottom': 'top'
+    }
     
-    # tgrid = rooms['T'].recursive_grid
-    # lr_path = rooms['T'].recursive_traversal_distances['left']['right']
-    # rl_path = rooms['T'].recursive_traversal_distances['right']['left']
-    # lr_path_nodes = []
-    # rl_path_nodes = []
-    # curr = lr_path
-    # last_dir = None
-    # while curr != None:
-    #     char = None
-    #     if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
-    #         char = tgrid[curr.pos[0]][curr.pos[1]]
-    #     side = curr.detail['side']
-    #     other_side = side_opposites[last_dir] if last_dir is not None else None
-    #     lr_path_nodes.append([curr.pos, char, side, other_side, curr.cost])
-    #     last_dir = curr.detail['side']
-    #     curr = curr.from_node
-    # lr_path_nodes.reverse()
-    # for node in lr_path_nodes:
-    #     char = node[1]
-    #     from_dir = node[2]
-    #     to_dir = node[3]
-    #     if to_dir != None:
-    #         node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost) # type: ignore
+    tgrid = rooms['T'].recursive_grid
+    lr_path = rooms['T'].recursive_traversal_distances['left']['right']
+    rl_path = rooms['T'].recursive_traversal_distances['right']['left']
+    lr_path_nodes = []
+    rl_path_nodes = []
+    curr = lr_path
+    last_dir = None
+    while curr != None:
+        char = None
+        if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
+            char = tgrid[curr.pos[0]][curr.pos[1]]
+        side = curr.detail['side']
+        other_side = side_opposites[last_dir] if last_dir is not None else None
+        lr_path_nodes.append([curr.pos, char, side, other_side, curr.cost])
+        last_dir = curr.detail['side']
+        curr = curr.from_node
+    lr_path_nodes.reverse()
+    for node in lr_path_nodes:
+        char = node[1]
+        from_dir = node[2]
+        to_dir = node[3]
+        if to_dir != None:
+            node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost) # type: ignore
 
-    # curr = rl_path
-    # last_dir = None
-    # while curr != None:
-    #     char = None
-    #     if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
-    #         char = tgrid[curr.pos[0]][curr.pos[1]]
-    #     side = curr.detail['side']
-    #     other_side = side_opposites[last_dir] if last_dir is not None else None
-    #     rl_path_nodes.append([curr.pos, char, side, other_side, curr.cost])
-    #     last_dir = curr.detail['side']
-    #     curr = curr.from_node
-    # rl_path_nodes.reverse()
-    # for node in rl_path_nodes:
-    #     char = node[1]
-    #     from_dir = node[2]
-    #     to_dir = node[3]
-    #     if to_dir != None:
-    #         node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost) # type: ignore
-    # # pprint.pp(lr_path_nodes)
-    # # print()
-    # # pprint.pp(rl_path_nodes)
+    curr = rl_path
+    last_dir = None
+    while curr != None:
+        char = None
+        if is_on_grid(curr.pos[0], curr.pos[1], tgrid):
+            char = tgrid[curr.pos[0]][curr.pos[1]]
+        side = curr.detail['side']
+        other_side = side_opposites[last_dir] if last_dir is not None else None
+        rl_path_nodes.append([curr.pos, char, side, other_side, curr.cost])
+        last_dir = curr.detail['side']
+        curr = curr.from_node
+    rl_path_nodes.reverse()
+    for node in rl_path_nodes:
+        char = node[1]
+        from_dir = node[2]
+        to_dir = node[3]
+        if to_dir != None:
+            node.insert(4, rooms[char].traversal_distances[from_dir][to_dir].cost) # type: ignore
+    pprint.pp(lr_path_nodes)
+    print()
+    pprint.pp(rl_path_nodes)
 
-    # lr_costs = [node[4] for node in lr_path_nodes if node[4] is not None][:-1]
-    # rl_costs = list(reversed([node[4] for node in rl_path_nodes if node[4] is not None]))[1:]
+    lr_costs = [node[4] for node in lr_path_nodes if node[4] is not None][:-1]
+    rl_costs = list(reversed([node[4] for node in rl_path_nodes if node[4] is not None]))[1:]
     
-    # print(lr_costs)
-    # print(rl_costs)
+    print(lr_costs)
+    print(rl_costs)
 
 
-    # for i in range(9):
-    #     for room in rooms.values():
-    #         room.set_recursive_traversal_distances(rooms)
-    #     for room in rooms.values():
-    #         room.traversal_distances = room.recursive_traversal_distances
-    #     print(rooms['T'].traversal_distances['left']['right'].cost) # type: ignore
+    for i in range(9):
+        for room in rooms.values():
+            room.set_recursive_traversal_distances(rooms)
+        for room in rooms.values():
+            room.traversal_distances = room.recursive_traversal_distances
+        print(rooms['T'].traversal_distances['left']['right'].cost) # type: ignore
+        print(rooms['T'].traversal_distances['right']['left'].cost) # type: ignore
 
 
 class Room:
@@ -156,7 +158,7 @@ class Room:
             'top': {
                 'left': bfs(self.top, (self.left[0], self.left[1] - 1), self.mundane_grid, blockers),
                 'right': bfs(self.top, (self.right[0], self.right[1] + 1), self.mundane_grid, blockers),
-                'bottom': bfs(self.top, (self.bottom[0], self.bottom[1] + 1), self.mundane_grid, blockers),
+                'bottom': bfs(self.top, (self.bottom[0] + 1, self.bottom[1]), self.mundane_grid, blockers),
             },
             'bottom': {
                 'left': bfs(self.bottom, (self.left[0], self.left[1] - 1), self.mundane_grid, blockers),
