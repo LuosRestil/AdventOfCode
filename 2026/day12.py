@@ -13,6 +13,7 @@ from utils import bfs, BfsNode, is_on_grid
 # all levels of expansion follow the same path
 # during recursive traversal, path is correct, costs are not
 # solve the costs, solve the puzzle
+# why does this work for the example input???
 
 
 def main():
