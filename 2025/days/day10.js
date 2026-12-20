@@ -1,149 +1,98 @@
-import fs from 'fs';
+import fs from "fs";
+import path from "node:path";
 
 console.time();
 
-const lightsRe = /\[(.+)\]/;
-const buttonsRe = /\(([^\)]+)\)/g;
-const joltageRe = /\{(.+)\}/;
-
+let filename = "day10.txt";
 let machines = fs
-  .readFileSync("inputs/day10.txt", "utf-8")
+  .readFileSync(path.join(import.meta.dirname, "../inputs", filename), "utf-8")
   .split("\n")
-  .map((line) => parseMachine(line));
+  .map((row) => makeMachine(row));
 
-console.log(
-  `Part 1: ${machines.reduce((acc, curr) => (acc += bfsLights(curr)), 0)}`
-);
-
-let joltageTotal = 0;
-for (let [idx, machine] of machines.entries()) {
-  console.log('processing ' + idx);
-  joltageTotal += bfsJoltage(machine);
+let total = 0;
+for (let machine of machines) {
+  total += bfsLights(machine);
 }
-console.log(`Part 2: ${joltageTotal}`);
+console.log(`Part 1: ${total}`);
+
+total = 0;
+for (let machine of machines) {
+  console.log("processing joltage");
+  total += bfsJoltage(machine);
+}
+console.log(`Part 2: ${total}`);
 
 console.timeEnd();
 
 function bfsLights(machine) {
-  let startingLights = Array(machine.lights.length).fill(".");
-  let seen = {};
-  let queue = [startingLights.join("") + ":" + 0];
-
+  let startLights = Array(machine.lights.length).fill(".");
+  let queue = [[startLights, 0]];
+  let seen = new Set([startLights.join("")]);
   while (queue.length) {
-    let state = queue.shift();
-    let sp = state.split(":");
-    let steps = parseInt(sp[1]);
-    if (sp[0] === machine.lights) {
-      return steps;
+    let curr = queue.shift();
+    let lights = curr[0];
+    let cost = curr[1];
+    if (lights.join("") === machine.lights) {
+      return cost;
     }
-
     for (let button of machine.buttons) {
-      let newLights = sp[0].split("");
-      for (let idx of button) {
-        newLights[idx] = newLights[idx] === "#" ? "." : "#";
+      let neighbor = Array.from(lights);
+      for (let num of button) {
+        neighbor[num] = neighbor[num] == "#" ? "." : "#";
       }
-      let newLightsStr = newLights.join("");
-      if ((seen[newLightsStr] ?? Infinity) > steps) {
-        queue.push(newLightsStr + ":" + (steps + 1));
-        seen[newLightsStr] = steps;
-      }
-    }
-  }
-}
-
-function bfsJoltage(machine) {
-  let startingJoltage = Array(machine.joltage.length).fill(0);
-  let seen = {};
-  let queue = [startingJoltage.join(",") + ":" + 0];
-
-  while (queue.length) {
-    let state = queue.shift();
-    let sp = state.split(":");
-    let joltage = sp[0].split(",").map((num) => parseInt(num));
-    let steps = parseInt(sp[1]);
-    if (arraysEqual(joltage, machine.joltage)) {
-      return steps;
-    }
-
-    for (let button of machine.buttons) {
-      let newJoltage = [...joltage];
-      for (let idx of button) {
-        newJoltage[idx]++;
-      }
-      let newJoltageStr = newJoltage.join(",");
-      if (
-        isValid(newJoltage, machine.joltage) &&
-        (seen[newJoltageStr] ?? Infinity) > steps
-      ) {
-        queue.push(newJoltageStr + ":" + (steps + 1));
-        seen[newJoltageStr] = steps;
+      let neighborStr = neighbor.join("");
+      if (!seen.has(neighborStr)) {
+        queue.push([neighbor, cost + 1]);
+        seen.add(neighborStr);
       }
     }
   }
   return null;
 }
 
-function isValid(joltage, machineJoltage) {
-  for (let i = 0; i < joltage.length; i++)
-    if (joltage[i] > machineJoltage[i]) return false;
-  return true;
-}
-
-function arraysEqual(a, b) {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (b[i] !== a[i]) return false;
+function bfsJoltage(machine) {
+  let startJoltage = Array(machine.joltage.length).fill(0);
+  let queue = [[startJoltage, 0]];
+  let seen = new Set([startJoltage.join(",")]);
+  while (queue.length) {
+    let curr = queue.shift();
+    let joltage = curr[0];
+    let cost = curr[1];
+    if (joltage.every((num, idx) => machine.joltage[idx] === num)) {
+      return cost;
+    }
+    for (let button of machine.buttons) {
+      let neighbor = Array.from(joltage);
+      for (let num of button) {
+        neighbor[num]++;
+      }
+      let neighborStr = neighbor.join(",");
+      if (seen.has(neighborStr)) {
+        continue;
+      }
+      seen.add(neighborStr);
+      if (neighbor.some((num, idx) => num > machine.joltage[idx])) {
+        continue;
+      }
+      queue.push([neighbor, cost + 1]);
+    }
   }
-  return true;
+  return null;
 }
 
-function parseMachine(line) {
-  let lights = line.match(lightsRe)[1];
-  let buttons = Array.from(
-    line
-      .matchAll(buttonsRe)
-      .map((res) => res[1].split(",").map((num) => parseInt(num)))
+function makeMachine(row) {
+  let components = row.split(" ");
+  let lights = components[0].slice(1, components[0].length - 1);
+  let buttons = components.slice(1, components.length - 1).map((button) =>
+    button
+      .slice(1, button.length - 1)
+      .split(",")
+      .map((num) => parseInt(num)),
   );
-  let joltage = line
-    .match(joltageRe)[1]
+  let joltage = components
+    .at(-1)
+    .slice(1, components.at(-1).length - 1)
     .split(",")
     .map((num) => parseInt(num));
   return { lights, buttons, joltage };
-}
-
-function greedyClick(machine) {
-  let total = machine.joltage.reduce((acc, curr) => acc + curr);
-  let weights = [...machine.joltage];
-  let maxWeight = 0;
-  for (let i = 0; i < machine.joltage.length; i++) {
-    weights[i] = Math.round((weights[i] / total) * 100);
-    if (weights[i] > maxWeight) maxWeight = weights[i];
-  }
-
-  weights = weights.map((weight) => {
-    let normalized = weight - Math.floor(maxWeight / 2);
-    let squared = normalized ** 2;
-    if (normalized < 0) squared *= -1;
-    return squared;
-  });
-
-  let scores = [];
-  let winner = -Infinity;
-  let winnerWeight = -Infinity;
-  for (let i = 0; i < machine.buttons.length; i++) {
-    let weight = 0;
-    for (let num of machine.buttons[i]) {
-      weight += weights[num];
-    }
-    if (weight > winnerWeight) {
-      winnerWeight = weight;
-      winner = i;
-    }
-    scores[i] = weight;
-  }
-
-  
-  for (let idx of machine.buttons[winner]) {
-    machine.joltage[idx]--;
-  }
 }
