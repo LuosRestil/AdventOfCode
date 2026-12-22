@@ -1,6 +1,6 @@
-import { getInput } from "../../utils.js";
+import fs from 'fs';
 
-let scanners = getInput("day19sample.txt")
+let scanners = fs.readFileSync("inputs/day19sample.txt", "utf-8")
   .split("\n\n")
   .map((scanner) =>
     scanner
@@ -8,10 +8,10 @@ let scanners = getInput("day19sample.txt")
       .slice(1)
       .map((beacon) => beacon.split(",").map((num) => Number(num)))
   )
-  .map(scanner => {
+  .map(beacons => {
     return {
-      beacons: scanner,
-      rotations: getScannerRotations(scanner),
+      beacons: beacons,
+      rotations: getScannerRotations(beacons),
       normalized: false
     }
   });
