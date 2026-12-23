@@ -20,23 +20,6 @@ def main():
             if i == j: continue
             compare2(scanner, other, i, j, equivalence)
     
-    seen = set()
-    total = 0
-    for i, scanner in enumerate(scanners):
-        for j, beacon in enumerate(scanner.beacons):
-            tup = (i, j)
-            if not tup in seen:
-                print('adding', tup)
-                seen.add(tup)
-                total += 1
-            else:
-                print(tup, 'seen')
-            equivalent = equivalence.get(tup, [])
-            for eq in equivalent:
-                if eq not in seen:
-                    seen.add(eq)
-    print(total)
-    
     
     # 1, 19, 28 all overlap 22
     # yet in the end 22 is unmatched
