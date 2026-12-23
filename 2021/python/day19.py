@@ -52,62 +52,60 @@ def main():
 
 class Scanner:
     def __init__(self, txt_chunk: str):
-        self.beacons: set[Point] = set([tuple(int(num) for num in row.strip(
-        ).split(',')) for row in txt_chunk.split('\n')[1:]])  # type: ignore
+        self.beacons: list[Point] = [tuple(int(num) for num in row.strip( # type: ignore
+        ).split(',')) for row in txt_chunk.split('\n')[1:]]
         self.normalized_beacons = normalize_beacons(self.beacons)
         self.pos: list[int] | None = None
         self.get_beacon_rotations()
 
     def get_beacon_rotations(self):
-        self.beacon_rotations: dict[Point, set[Point]] = {}
-        """
-        beacon_rotations is all the ways we can rotate a given point
-        """
-        
+        self.beacon_rotations: list[list[Point]] = [[] for _ in range(24)]
         for beacon in self.beacons:
-            self.beacon_rotations[beacon] = set([
-                (beacon[0], beacon[1], beacon[2]),
-                (beacon[1], -beacon[0], beacon[2]),
-                (-beacon[0], -beacon[1], beacon[2]),
-                (-beacon[1], beacon[0], beacon[2]),
-                (beacon[0], -beacon[2], beacon[1]),
-                (-beacon[2], -beacon[0], beacon[1]),
-                (-beacon[0], beacon[2], beacon[1]),
-                (beacon[2], beacon[0], beacon[1]),
-                (beacon[0], -beacon[1], -beacon[2]),
-                (-beacon[1], -beacon[0], -beacon[2]),
-                (-beacon[0], beacon[1], -beacon[2]),
-                (beacon[1], beacon[0], -beacon[2]),
-                (beacon[0], beacon[2], -beacon[1]),
-                (beacon[2], -beacon[0], -beacon[1]),
-                (-beacon[0], -beacon[2], -beacon[1]),
-                (-beacon[2], beacon[1], -beacon[1]),
-                (beacon[1], beacon[2], beacon[0]),
-                (beacon[2], -beacon[1], beacon[0]),
-                (-beacon[1], -beacon[2], beacon[0]),
-                (-beacon[2], beacon[1], beacon[0]),
-                (beacon[1], -beacon[2], -beacon[0]),
-                (-beacon[2], -beacon[1], -beacon[0]),
-                (-beacon[1], beacon[2], -beacon[0]),
-                (beacon[2], beacon[1], -beacon[0])
-            ])
-            
-        self.normalized_beacon_rotations: dict[Point, dict[Point, set[Point]]] = {}
-        for beacon, rot in self.beacon_rotations.items():
-            self.normalized_beacon_rotations[beacon] = normalize_beacons(rot)
+            self.beacon_rotations[0].append((beacon[0], beacon[1], beacon[2]))
+            self.beacon_rotations[1].append((beacon[1], -beacon[0], beacon[2]))
+            self.beacon_rotations[2].append((-beacon[0], -beacon[1], beacon[2]))
+            self.beacon_rotations[3].append((-beacon[1], beacon[0], beacon[2]))
+
+            self.beacon_rotations[4].append((beacon[0], -beacon[2], beacon[1]))
+            self.beacon_rotations[5].append((-beacon[2], -beacon[0], beacon[1]))
+            self.beacon_rotations[6].append((-beacon[0], beacon[2], beacon[1]))
+            self.beacon_rotations[7].append((beacon[2], beacon[0], beacon[1]))
+
+            self.beacon_rotations[8].append((beacon[0], -beacon[1], -beacon[2]))
+            self.beacon_rotations[9].append((-beacon[1], -beacon[0], -beacon[2]))
+            self.beacon_rotations[10].append((-beacon[0], beacon[1], -beacon[2]))
+            self.beacon_rotations[11].append((beacon[1], beacon[0], -beacon[2]))
+
+            self.beacon_rotations[12].append((beacon[0], beacon[2], -beacon[1]))
+            self.beacon_rotations[13].append((beacon[2], -beacon[0], -beacon[1]))
+            self.beacon_rotations[14].append((-beacon[0], -beacon[2], -beacon[1]))
+            self.beacon_rotations[15].append((-beacon[2], beacon[1], -beacon[1]))
+
+            self.beacon_rotations[16].append((beacon[1], beacon[2], beacon[0]))
+            self.beacon_rotations[17].append((beacon[2], -beacon[1], beacon[0]))
+            self.beacon_rotations[18].append((-beacon[1], -beacon[2], beacon[0]))
+            self.beacon_rotations[19].append((-beacon[2], beacon[1], beacon[0]))
+
+            self.beacon_rotations[20].append((beacon[1], -beacon[2], -beacon[0]))
+            self.beacon_rotations[21].append((-beacon[2], -beacon[1], -beacon[0]))
+            self.beacon_rotations[22].append((-beacon[1], beacon[2], -beacon[0]))
+            self.beacon_rotations[23].append((beacon[2], beacon[1], -beacon[0]))
+
+        self.normalized_beacon_rotations = [normalize_beacons(rotation) for rotation in self.beacon_rotations]
+        
 
 
-def normalize_beacons(beacons: set[Point]) -> dict[tuple, set[Point]]:
+def normalize_beacons(beacons: list[Point]) -> dict[Point, list[Point]]:
     normalized_beacons = {}
     for beacon in beacons:
         normalized_beacons[beacon] = normalize_to(beacons, beacon)
     return normalized_beacons
 
 
-def normalize_to(beacons: set[Point], beacon: Point) -> set[Point]:
-    normalized = set()
+def normalize_to(beacons: list[Point], beacon: Point) -> list[Point]:
+    normalized = []
     for each in beacons:
-        normalized.add((each[0] - beacon[0], each[1] -
+        normalized.append((each[0] - beacon[0], each[1] -
                        beacon[1], each[2] - beacon[2]))
     return normalized
 
@@ -119,7 +117,7 @@ def compare(a: Scanner, b: Scanner, update_pos: bool = True) -> bool:
         for b_rot in b_rots:
             for a_norm_pt, a_beacons in a_rot.items():
                 for b_norm_pt, b_beacons in b_rot.items():
-                    common = a_beacons.intersection(b_beacons)
+                    common = set(a_beacons).intersection(b_beacons)
                     if len(common) >= 12:
                         if update_pos:
                             # TODO how to update pos???
