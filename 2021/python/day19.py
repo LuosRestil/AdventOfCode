@@ -82,13 +82,13 @@ def main():
     # 430 too high (423 + 7)
     # 423 wrong
     # 424 wrong
+    # 425 wrong
 
 
 class Scanner:
     def __init__(self, txt_chunk: str):
         self.beacons: list[Point] = [tuple(int(num) for num in row.strip(  # type: ignore
         ).split(',')) for row in txt_chunk.split('\n')[1:]]
-        # self.normalized_beacons = normalize_beacons(self.beacons)
         self.pos: Point | None = None
         self.get_beacon_rotations()
 
