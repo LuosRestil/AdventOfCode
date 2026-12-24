@@ -8,51 +8,82 @@ def main():
     infile = open(path, 'r')
     lines = infile.read().splitlines()
     infile.close()
-    steps = [Step(line) for line in lines]
+    steps = [cube_from(line) for line in lines]
+    cubes = []
 
-    did_split = False
-    while not did_split:
-        for step in steps:
-            for other in steps:
-                if overlap(step, other):
-                    split(step, other, steps)
-                    did_split = True
-                    break
-            if did_split:
-                break
+    for cube in steps:
+        to_remove = []
+        to_add = []
+        for other in cubes:
+            if not cube.intersects(other):
+                continue
+            # left
+            if cube.xmin > other.xmin:
+                to_add.append(Cube(other.instruction, other.xmin, cube.xmin, other.ymin, other.max, other.zmin, other.zmax))
+                other.xmin = cube.xmin
+            # right
+            if cube.xmax < other.xmax:
+                to_add.append(Cube(other.instruction, cube.xmax, other.xmax, other.ymin, other.ymax, other.zmin, other.zmax))
+                other.xmax = cube.xmax
+            #top
+            if cube.ymin > other.ymin:
+                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, cube.ymin, other.zmin, other.zmax))
+                other.ymin = cube.ymin
+            # bottom
+            if cube.ymax < other.ymax:
+                to_add.append(Cube(other.instruction, other.xmin, other.xmax, cube.ymax, other.ymax, other.zmin, other.zmax))
+                other.ymax = cube.ymax
+            # back
+            if cube.zmin > other.zmin:
+                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, other.ymax, 0, 0))
+                other.zmin = cube.zmin
+            # front
+            if cube.zmax < other.zmax:
+                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, other.ymax, 0, 0))
+                other.zmax = cube.zmax
+
+            to_remove.append(other)
+
+        cubes.append(cube)
 
     
-class Step:
-    def __init__(self, line):
-        words = line.split()
-        self.instruction = words[0]
-        ranges = words[1].split(',')
-        self.xrange = [int(num) for num in ranges[0][2:].split('..')]
-        self.yrange = [int(num) for num in ranges[1][2:].split('..')]
-        self.zrange = [int(num) for num in ranges[2][2:].split('..')]
-        self.xmin = self.xrange[0]
-        self.xmax = self.xrange[1]
-        self.ymin = self.yrange[0]
-        self.ymax = self.yrange[1]
-        self.zmin = self.zrange[0]
-        self.zmax = self.zrange[1]
+class Cube:
+    def __init__(self, instruction, xmin, xmax, ymin, ymax, zmin, zmax):
+        self.instruction = instruction
+        self.xmin = xmin
+        self.xmax = xmax
+        self.ymin = ymin
+        self.ymax = ymax
+        self.zmin = zmin
+        self.zmax = zmax
+
+    def intersects(self, other: Cube) -> bool:
+        return not (
+            self.xmax <= other.xmin or
+            self.ymax <= other.ymin or
+            self.zmax <= other.zmin or
+            self.xmin >= other.xmax or
+            self.ymin >= other.ymax or
+            self.zmin >= other.zmax
+        )
 
 
-def overlap(a: Step, b: Step) -> bool:
-    return not (
-        a.xmax <= b.xmin or
-        a.ymax <= b.ymin or
-        a.zmax <= b.zmin or
-        a.xmin >= b.xmax or
-        a.ymin >= b.ymax or
-        a.zmin >= b.zmax
-    )
+def cube_from(line: str) -> Cube:
+    words = line.split()
+    instruction = words[0]
+    ranges = words[1].split(',')
+    xrange = [int(num) for num in ranges[0][2:].split('..')]
+    yrange = [int(num) for num in ranges[1][2:].split('..')]
+    zrange = [int(num) for num in ranges[2][2:].split('..')]
+    xmin = xrange[0]
+    xmax = xrange[1]
+    ymin = yrange[0]
+    ymax = yrange[1]
+    zmin = zrange[0]
+    zmax = zrange[1]
+    return Cube(instruction, xmin, xmax, ymin, ymax,zmin, zmax)
 
 
-def split(a: Step, b: Step, steps: list[Step]) -> None:
-    pass
-    
-    
 if __name__ == "__main__":
     start = time.time()
     main()
