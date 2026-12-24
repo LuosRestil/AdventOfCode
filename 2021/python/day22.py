@@ -19,6 +19,12 @@ class Step:
         self.xrange = [int(num) for num in ranges[0][2:].split('..')]
         self.yrange = [int(num) for num in ranges[1][2:].split('..')]
         self.zrange = [int(num) for num in ranges[2][2:].split('..')]
+        self.xmin = self.xrange[0]
+        self.xmax = self.xrange[1]
+        self.ymin = self.yrange[0]
+        self.ymax = self.yrange[1]
+        self.zmin = self.zrange[0]
+        self.zmax = self.zrange[1]
     
     
 if __name__ == "__main__":
