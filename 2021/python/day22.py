@@ -9,7 +9,18 @@ def main():
     lines = infile.read().splitlines()
     infile.close()
     steps = [Step(line) for line in lines]
-    for step in steps: print(step.instruction, step.xrange, step.yrange, step.zrange)
+
+    did_split = False
+    while not did_split:
+        for step in steps:
+            for other in steps:
+                if overlap(step, other):
+                    split(step, other, steps)
+                    did_split = True
+                    break
+            if did_split:
+                break
+
     
 class Step:
     def __init__(self, line):
@@ -25,6 +36,21 @@ class Step:
         self.ymax = self.yrange[1]
         self.zmin = self.zrange[0]
         self.zmax = self.zrange[1]
+
+
+def overlap(a: Step, b: Step) -> bool:
+    return not (
+        a.xmax <= b.xmin or
+        a.ymax <= b.ymin or
+        a.zmax <= b.zmin or
+        a.xmin >= b.xmax or
+        a.ymin >= b.ymax or
+        a.zmin >= b.zmax
+    )
+
+
+def split(a: Step, b: Step, steps: list[Step]) -> None:
+    pass
     
     
 if __name__ == "__main__":
