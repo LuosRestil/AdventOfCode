@@ -1,6 +1,5 @@
 import time
 import os
-import pprint
 
 type Point = tuple[int, int, int]
 
@@ -13,7 +12,7 @@ def main():
     infile.close()
     scanners = [Scanner(chunk) for chunk in chunks]
     scanners[0].pos = (0, 0, 0)
-    
+
     last_nones = len([scanner for scanner in scanners if scanner.pos == None])
     while any(scanner.pos == None for scanner in scanners):
         for i in range(len(scanners)):
@@ -124,7 +123,8 @@ def compare(a: Scanner, b: Scanner, update_pos: bool = True) -> bool:
     """
     a must already have a known position, and its beacons must be set to the global rotation
     """
-    if a == b: return False
+    if a == b:
+        return False
     b_rots = b.beacon_rotations
     for rot in b_rots:
         matches = match_beacons(a.beacons, rot, a, b, update_pos)
