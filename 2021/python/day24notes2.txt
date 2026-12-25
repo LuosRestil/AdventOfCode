@@ -1,19 +1,21 @@
  IF Z == 0, VALID
+no div by 0
+no mod a<0 or b<=0
 
--- 13 
-x = z % 26 - 8
+x: 1
+y: in[1] + 12
+z: ((in[0] + 6) * 26) + (in[1] + 12)
 
-if z % 26 - 8 == input:
-    x = 0
-    z //= 26
-    y = 0
-else:
-    x = 1
-    y = 26
-    z //= 26
-    z *= 26
-    y = input + 9
+-- 1
+x = 1
+y = in[0] + 6
+z = in[0] + 6
 
-SUCCESS CASES
-(z % 26 - 8) // 26 == 0
-(z // 26) * 26 == -(input + 9)
+-- 2
+x = 1
+y = in[1] + 12
+z = ((in[0] + 6) * 26) + (in[1] + 12)
+
+-- 3
+x = z % 26 + 10
+
