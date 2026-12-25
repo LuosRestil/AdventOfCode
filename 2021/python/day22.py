@@ -31,12 +31,12 @@ class Cube:
 
     def intersects(self, other: Cube) -> bool:
         return not (
-            self.xmax <= other.xmin or
-            self.ymax <= other.ymin or
-            self.zmax <= other.zmin or
-            self.xmin >= other.xmax or
-            self.ymin >= other.ymax or
-            self.zmin >= other.zmax
+            self.xmax < other.xmin or
+            self.ymax < other.ymin or
+            self.zmax < other.zmin or
+            self.xmin > other.xmax or
+            self.ymin > other.ymax or
+            self.zmin > other.zmax
         )
 
 
@@ -44,15 +44,15 @@ def cube_from(line: str) -> Cube:
     words = line.split()
     instruction = words[0]
     ranges = words[1].split(',')
-    xrange = [int(num) for num in ranges[0][2:].split('..')]
-    yrange = [int(num) for num in ranges[1][2:].split('..')]
-    zrange = [int(num) for num in ranges[2][2:].split('..')]
-    xmin = xrange[0]
-    xmax = xrange[1]
-    ymin = yrange[0]
-    ymax = yrange[1]
-    zmin = zrange[0]
-    zmax = zrange[1]
+    x_range = [int(num) for num in ranges[0][2:].split('..')]
+    y_range = [int(num) for num in ranges[1][2:].split('..')]
+    z_range = [int(num) for num in ranges[2][2:].split('..')]
+    xmin = x_range[0]
+    xmax = x_range[1]
+    ymin = y_range[0]
+    ymax = y_range[1]
+    zmin = z_range[0]
+    zmax = z_range[1]
     return Cube(instruction, xmin, xmax, ymin, ymax,zmin, zmax)
 
 
@@ -73,12 +73,12 @@ def process(steps: list[Cube]) -> int:
             if not cube.intersects(other):
                 continue
             # left
-            if cube.xmin > other.xmin:
-                to_add.append(Cube(other.instruction, other.xmin, cube.xmin, other.ymin, other.ymax, other.zmin, other.zmax))
+            if cube.xmin >= other.xmin:
+                to_add.append(Cube(other.instruction, other.xmin, cube.xmin-1, other.ymin, other.ymax, other.zmin, other.zmax))
                 other.xmin = cube.xmin
             # right
-            if cube.xmax < other.xmax:
-                to_add.append(Cube(other.instruction, cube.xmax, other.xmax, other.ymin, other.ymax, other.zmin, other.zmax))
+            if cube.xmax <= other.xmax:
+                to_add.append(Cube(other.instruction, cube.xmax+1, other.xmax, other.ymin, other.ymax, other.zmin, other.zmax))
                 other.xmax = cube.xmax
             #top
             if cube.ymin > other.ymin:
