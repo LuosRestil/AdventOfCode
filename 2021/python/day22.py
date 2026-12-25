@@ -8,43 +8,15 @@ def main():
     infile = open(path, 'r')
     lines = infile.read().splitlines()
     infile.close()
-    steps = [cube_from(line) for line in lines]
-    cubes = []
+    all_steps = [cube_from(line) for line in lines]
+    pt1_steps = [step for step in all_steps if in_pt1_range(step)]
 
-    for cube in steps:
-        to_remove = []
-        to_add = []
-        for other in cubes:
-            if not cube.intersects(other):
-                continue
-            # left
-            if cube.xmin > other.xmin:
-                to_add.append(Cube(other.instruction, other.xmin, cube.xmin, other.ymin, other.max, other.zmin, other.zmax))
-                other.xmin = cube.xmin
-            # right
-            if cube.xmax < other.xmax:
-                to_add.append(Cube(other.instruction, cube.xmax, other.xmax, other.ymin, other.ymax, other.zmin, other.zmax))
-                other.xmax = cube.xmax
-            #top
-            if cube.ymin > other.ymin:
-                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, cube.ymin, other.zmin, other.zmax))
-                other.ymin = cube.ymin
-            # bottom
-            if cube.ymax < other.ymax:
-                to_add.append(Cube(other.instruction, other.xmin, other.xmax, cube.ymax, other.ymax, other.zmin, other.zmax))
-                other.ymax = cube.ymax
-            # back
-            if cube.zmin > other.zmin:
-                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, other.ymax, 0, 0))
-                other.zmin = cube.zmin
-            # front
-            if cube.zmax < other.zmax:
-                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, other.ymax, 0, 0))
-                other.zmax = cube.zmax
+    pt1 = process(pt1_steps)
+    # pt2 = process(all_steps)
 
-            to_remove.append(other)
+    print(pt1)
 
-        cubes.append(cube)
+
 
     
 class Cube:
@@ -82,6 +54,56 @@ def cube_from(line: str) -> Cube:
     zmin = zrange[0]
     zmax = zrange[1]
     return Cube(instruction, xmin, xmax, ymin, ymax,zmin, zmax)
+
+
+def in_pt1_range(cube: Cube) -> bool:
+    return (
+        cube.xmin >= -50 and cube.xmax <= 50 and
+        cube.ymin >= -50 and cube.ymax <= 50 and 
+        cube.zmin >= -50 and cube.zmax <= 50
+    )
+
+
+def process(steps: list[Cube]) -> int:
+    cubes = []
+    for cube in steps:
+        to_remove = []
+        to_add = []
+        for other in cubes:
+            if not cube.intersects(other):
+                continue
+            # left
+            if cube.xmin > other.xmin:
+                to_add.append(Cube(other.instruction, other.xmin, cube.xmin, other.ymin, other.max, other.zmin, other.zmax))
+                other.xmin = cube.xmin
+            # right
+            if cube.xmax < other.xmax:
+                to_add.append(Cube(other.instruction, cube.xmax, other.xmax, other.ymin, other.ymax, other.zmin, other.zmax))
+                other.xmax = cube.xmax
+            #top
+            if cube.ymin > other.ymin:
+                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, cube.ymin, other.zmin, other.zmax))
+                other.ymin = cube.ymin
+            # bottom
+            if cube.ymax < other.ymax:
+                to_add.append(Cube(other.instruction, other.xmin, other.xmax, cube.ymax, other.ymax, other.zmin, other.zmax))
+                other.ymax = cube.ymax
+            # back
+            if cube.zmin > other.zmin:
+                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, other.ymax, other.zmin, cube.zmin))
+                other.zmin = cube.zmin
+            # front
+            if cube.zmax < other.zmax:
+                to_add.append(Cube(other.instruction, other.xmin, other.xmax, other.ymin, other.ymax, cube.ymax, other.ymax))
+                other.zmax = cube.zmax
+
+            to_remove.append(other)
+
+        cubes += to_add
+        if cube.instruction == "on":
+            cubes.append(cube)
+
+    return sum([(cube.xmax - cube.xmin) * (cube.ymax - cube.ymin) * (cube.zmax - cube.zmin) for cube in cubes])
 
 
 if __name__ == "__main__":
