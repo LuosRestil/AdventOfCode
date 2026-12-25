@@ -74,7 +74,7 @@ def process(steps: list[Cube]) -> int:
                 continue
             # left
             if cube.xmin > other.xmin:
-                to_add.append(Cube(other.instruction, other.xmin, cube.xmin, other.ymin, other.max, other.zmin, other.zmax))
+                to_add.append(Cube(other.instruction, other.xmin, cube.xmin, other.ymin, other.ymax, other.zmin, other.zmax))
                 other.xmin = cube.xmin
             # right
             if cube.xmax < other.xmax:
