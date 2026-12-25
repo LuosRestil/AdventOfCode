@@ -1,0 +1,6 @@
+-- 14
+w = input
+x = z % 26 - 8
+z //= 26
+x = 0 if x == input else 1
+y = 25 * x

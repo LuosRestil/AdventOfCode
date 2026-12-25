@@ -110,9 +110,6 @@ def process(steps: list[Cube]) -> int:
         cubes = [cube for cube in cubes if cube not in to_remove]
         if cube.instruction == "on":
             cubes.append(cube)
-        # print(count_on(cubes))
-        # for cube in cubes:
-        #     print(f'x:{cube.xmin}..{cube.xmax}, y:{cube.ymin}..{cube.ymax}, z: {cube.zmin}..{cube.zmax}')
 
     return count_on(cubes)
 
