@@ -265,15 +265,15 @@ add x z   x = z
 mod x 26  x %= 26
 div z 26  z //= 26
 add x -8  x -= 8
-eql x w   x = 1 if x == input else 0      if x == input, x = 1, x = 0,  else x = 0, x = 1
-eql x 0   x = 1 if x == 0 else 0          if x == 0, x = 1, else x = 0
+eql x w   x = 1 if x == input else 0      
+eql x 0   x = !x
 mul y 0   y = 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 9
-mul y x
-add z y
+add y 25  y = 25
+mul y x   y *= x
+add y 1   y += 1
+mul z y   z *= y
+mul y 0   y = 0
+add y w   y += w
+add y 9   y += 9
+mul y x   y *= x
+add z y   z += y

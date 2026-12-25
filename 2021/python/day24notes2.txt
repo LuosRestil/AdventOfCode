@@ -1,6 +1,19 @@
--- 14
-w = input
+ IF Z == 0, VALID
+
+-- 13 
 x = z % 26 - 8
-z //= 26
-x = 0 if x == input else 1
-y = 25 * x
+
+if z % 26 - 8 == input:
+    x = 0
+    z //= 26
+    y = 0
+else:
+    x = 1
+    y = 26
+    z //= 26
+    z *= 26
+    y = input + 9
+
+SUCCESS CASES
+(z % 26 - 8) // 26 == 0
+(z // 26) * 26 == -(input + 9)
