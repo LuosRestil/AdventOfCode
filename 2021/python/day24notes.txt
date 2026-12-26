@@ -7,10 +7,12 @@ div z 1
 add x 12
 eql x w
 eql x 0
+-- x = 1
 mul y 0
 add y 25
 mul y x
 add y 1
+y = 26
 mul z y
 mul y 0
 add y w
@@ -27,10 +29,12 @@ div z 1
 add x 11
 eql x w
 eql x 0
+-- x = 1
 mul y 0
 add y 25
 mul y x
 add y 1
+y = 26
 mul z y
 mul y 0
 add y w
@@ -67,10 +71,12 @@ div z 1
 add x 10
 eql x w
 eql x 0
+-- x = 1
 mul y 0
 add y 25
 mul y x
 add y 1
+-- y = 26
 mul z y
 mul y 0
 add y w
