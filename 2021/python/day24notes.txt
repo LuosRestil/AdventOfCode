@@ -1,285 +1,91 @@
--- 1
-inp w
-mul x 0
-add x z
-mod x 26
-div z 1
-add x 12
-eql x w
-eql x 0
--- x = 1
-mul y 0
-add y 25
-mul y x
-add y 1
--- y = 26
-mul z y
-mul y 0
-add y w
-add y 6
-mul y x
-add z y
+IF Z == 0, VALID
+no div by 0
+no mod a<0 or b<=0
 
--- 2
-inp w
-mul x 0
-add x z
-mod x 26
-div z 1
-add x 11
-eql x w
-eql x 0
--- x = 1
-mul y 0
-add y 25
-mul y x
-add y 1
-y = 26
-mul z y
-mul y 0
-add y w
-add y 12
-mul y x
-add z y
+THE PROCESS
+x = z % 26 + <int_a>   (0..25 + <int_a>)
+z //= <1 or 26>        (to pop or not to pop? 26 if int_a < 0, else 1)
+if x != in[curr]:
+    z *= 26
+    z += in[curr] + <int_b>
 
--- 3
-inp w
-mul x 0
-add x z
-mod x 26
-div z 1
-add x 10
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 5
-mul y x
-add z y
+z = 0
 
--- 4
-inp w
-mul x 0
-add x z
-mod x 26
-div z 1
-add x 10
-eql x w
-eql x 0
--- x = 1
-mul y 0
-add y 25
-mul y x
-add y 1
--- y = 26
-mul z y
-mul y 0
-add y w
-add y 10
-mul y x
-add z y
+x = z % 26 + 12
+if x != in[0]:
+    z *= 26
+    z += in[0] + 6
 
--- 5
-inp w
-mul x 0
-add x z
-mod x 26
-div z 26
-add x -16
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 7
-mul y x
-add z y
+x = z % 26 + 11
+if x != in[1]:
+    z *= 26
+    z += in[1] + 12
 
--- 6
-inp w
-mul x 0
-add x z
-mod x 26
-div z 1
-add x 14
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 0
-mul y x
-add z y
+x = z % 26 + 10
+if x != in[2]:
+    z *= 26
+    z += in[2] + 5
 
--- 7
-inp w
-mul x 0
-add x z
-mod x 26
-div z 1
-add x 12
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 4
-mul y x
-add z y
+x = z % 26 + 10
+if x != in[3]:
+    z *= 26
+    z += in[3] + 10
 
--- 8
-inp w
-mul x 0
-add x z
-mod x 26
-div z 26
-add x -4
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 12
-mul y x
-add z y
+x = z % 26 + -16
+z //= 26
+if x != in[4]:
+    z *= 26
+    z += in[4] + 7
 
--- 9
-inp w
-mul x 0
-add x z
-mod x 26
-div z 1
-add x 15
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 14
-mul y x
-add z y
+x = z % 26 + 14
+if x != in[5]:
+    z *= 26
+    z += in[5] + 0
 
--- 10
-inp w
-mul x 0
-add x z
-mod x 26
-div z 26
-add x -7
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 13
-mul y x
-add z y
+x = z % 26 + 12
+if x != in[6]:
+    z *= 26
+    z += in[6] + 4
 
--- 11
-inp w
-mul x 0
-add x z
-mod x 26
-div z 26
-add x -8
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 10
-mul y x
-add z y
+x = z % 26 + -4
+z //= 26
+if x != in[7]:
+    z *= 26
+    z += in[7] + 12
 
--- 12
-inp w
-mul x 0
-add x z
-mod x 26
-div z 26
-add x -4
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 11
-mul y x
-add z y
+x = z % 26 + 15
+if x != in[8]:
+    z *= 26
+    z += in[8] + 14
 
--- 13
-inp w
-mul x 0
-add x z
-mod x 26
-div z 26
-add x -15
-eql x w
-eql x 0
-mul y 0
-add y 25
-mul y x
-add y 1
-mul z y
-mul y 0
-add y w
-add y 9
-mul y x
-add z y
+x = z % 26 + -7
+z //= 26
+if x != in[9]:
+    z *= 26
+    z += in[9] + 13
 
--- 14
-inp w     
-mul x 0 
-add x z 
-mod x 26 
-div z 26 
-add x -8 
-eql x w     
-eql x 0 
-mul y 0 
-add y 25  
-mul y x 
-add y 1 
-mul z y 
-mul y 0 
-add y w
-add y 9 
-mul y x
-add z y
+x = z % 26 + -8
+z //= 26
+if x != in[10]:
+    z *= 26
+    z += in[10] + 10
+
+x = z % 26 + -4
+z //= 26
+if x != in[11]:
+    z *= 26
+    z += in[10] + 11
+
+x = z % 26 + -15
+z //= 26
+if x != in[12]:
+    z *= 26
+    z += in[11] + 9
+
+x = z % 26 - 8
+z //= 26
+if x != in[13]:
+    z *= 26
+    z += in[13] + 9
+
+on the last step, z % 26 - 8 MUST equal in[13], so z must be 9..17
