@@ -27,6 +27,9 @@
     <canvas></canvas>
     <script type="module">
       let infile = "day00.txt";
+      let res = await fetch(`inputs/${infile}`);
+      let text = await res.text();
+      let lines = text.split("\n");
 
       let canvas = document.querySelector("canvas");
       canvas.width = window.innerWidth * window.devicePixelRatio;
@@ -38,9 +41,7 @@
       let ctx = canvas.getContext("2d");
       ctx.scale(devicePixelRatio, devicePixelRatio);
 
-      let res = await fetch(`inputs/${infile}.txt`);
-      let text = await res.text();
-      let lines = text.split("\n");
+
     </script>
   </body>
 </html>
