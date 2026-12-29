@@ -246,7 +246,39 @@
         do this until we reach our destination
         */
 
+        let curr = {x: x1, y: y1};
+        let dest = {x: x1, y: y2};
+        let currSeg = vertSegs.find(seg => isOnVertSeg(seg, curr));
+        if (!currSeg) return false;
+        let ptsOnLine = pts.filter(pt => pt.x === curr.x && pt.y > curr.y).toSorted((a, b) => a.y - b.y);
+        let ptIdx = 0;
+        while (!ptsEq(curr, dest)) {
+          // get next point down
+          let next = ptIdx;
+          if (isOnVertSeg(currSeg, curr)) {
+            curr = next;
+            ptIdx++;
+          } else {
+            // connect segs
+            let nextSeg = vertSegs.filter(seg => (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) && seg !== currSeg);
+            if (!nextSeg) return false;
+            currSeg = nextSeg;
+          }
+        }
+
         return true;
+      }
+
+      function ptsEq(a, b) {
+        return a.x === b.x && a.y === b.y;
+      }
+
+      function isOnVertSeg(seg, pt) {
+        return pt.x === seg.from.x && isBetween(pt.y, seg.from.y, seg.to.y);
+      }
+
+      function isOnHorizSeg(seg, pt) {
+        return pt.y === seg.from.y && isBetween(pt.x, seg.from.x, seg.to.x);
       }
     </script>
   </body>
