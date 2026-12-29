@@ -203,7 +203,7 @@
               if (validRect(x1, y1, x2, y2)) {
                 rects.push({ x1, y1, x2, y2 });
                 if (rectFound) {
-                  console.log('multiple rects found');
+                  console.log("multiple rects found");
                 }
                 rectFound = true;
               }
@@ -246,21 +246,99 @@
         do this until we reach our destination
         */
 
-        let curr = {x: x1, y: y1};
-        let dest = {x: x1, y: y2};
-        let currSeg = vertSegs.find(seg => isOnVertSeg(seg, curr));
+        let curr = { x: x1, y: y1 };
+        let dest = { x: x1, y: y2 };
+        let currSeg = vertSegs.find((seg) => isOnVertSeg(seg, curr));
         if (!currSeg) return false;
-        let ptsOnLine = pts.filter(pt => pt.x === curr.x && pt.y > curr.y).toSorted((a, b) => a.y - b.y);
+        let ptsOnLine = pts
+          .filter((pt) => pt.x === curr.x && pt.y > curr.y)
+          .toSorted((a, b) => a.y - b.y);
         let ptIdx = 0;
         while (!ptsEq(curr, dest)) {
           // get next point down
-          let next = ptIdx;
-          if (isOnVertSeg(currSeg, curr)) {
+          let next = pts[ptIdx];
+          if (isOnVertSeg(currSeg, next)) {
             curr = next;
             ptIdx++;
           } else {
             // connect segs
-            let nextSeg = vertSegs.filter(seg => (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) && seg !== currSeg);
+            let nextSeg = vertSegs.filter(
+              (seg) =>
+                (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) &&
+                seg !== currSeg,
+            );
+            if (!nextSeg) return false;
+            currSeg = nextSeg;
+          }
+        }
+
+        curr = { x: x2, y: y1 };
+        dest = { x: x2, y: y2 };
+        currSeg = vertSegs.find((seg) => isOnVertSeg(seg, curr));
+        if (!currSeg) return false;
+        ptsOnLine = pts
+          .filter((pt) => pt.x === curr.x && pt.y > curr.y)
+          .toSorted((a, b) => a.y - b.y);
+        ptIdx = 0;
+        while (!ptsEq(curr, dest)) {
+          let next = pts[ptIdx];
+          if (isOnVertSeg(currSeg, next)) {
+            curr = next;
+            ptIdx++;
+          } else {
+            let nextSeg = vertSegs.filter(
+              (seg) =>
+                (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) &&
+                seg !== currSeg,
+            );
+            if (!nextSeg) return false;
+            currSeg = nextSeg;
+          }
+        }
+
+        curr = { x: x1, y: y1 };
+        dest = { x: x2, y: y1 };
+        currSeg = horizSegs.find((seg) => isOnHorizSeg(seg, curr));
+        if (!currSeg) return false;
+        ptsOnLine = pts
+          .filter((pt) => pt.y === curr.y && pt.x > curr.x)
+          .toSorted((a, b) => a.y - b.y);
+        ptIdx = 0;
+        while (!ptsEq(curr, dest)) {
+          let next = pts[ptIdx];
+          if (isOnHorizSeg(currSeg, next)) {
+            curr = next;
+            ptIdx++;
+          } else {
+            let nextSeg = horizSegs.filter(
+              (seg) =>
+                (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) &&
+                seg !== currSeg,
+            );
+            if (!nextSeg) return false;
+            currSeg = nextSeg;
+          }
+        }
+
+        curr = { x: x1, y: y2 };
+        dest = { x: x2, y: y2 };
+        currSeg = horizSegs.find((seg) => isOnHorizSeg(seg, curr));
+        if (!currSeg) return false;
+        ptsOnLine = pts
+          .filter((pt) => pt.y === curr.y && pt.x > curr.x)
+          .toSorted((a, b) => a.y - b.y);
+        ptIdx = 0;
+        while (!ptsEq(curr, dest)) {
+          let next = pts[ptIdx];
+          if (isOnHorizSeg(currSeg, next)) {
+            curr = next;
+            ptIdx++;
+          } else {
+            let nextSeg = horizSegs.filter(
+              (seg) =>
+                (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) &&
+                seg !== currSeg,
+            );
             if (!nextSeg) return false;
             currSeg = nextSeg;
           }
