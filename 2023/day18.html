@@ -52,7 +52,7 @@
       const pts = [];
       for (let line of input) {
         let dist =
-          parseInt(line.slice(line.length - 7, line.length - 2), 16) / 1500;
+          parseInt(line.slice(line.length - 7, line.length - 2), 16) / 2000;
         let dirIdx = parseInt(line.at(-2));
         let dir = dirs[dirIdx];
         let next = { x: curr.x + dir.x * dist, y: curr.y + dir.y * dist };
@@ -189,7 +189,6 @@
         let sharedYs = pts.filter(
           (pt) => pt.y === corner.y && pt.x !== corner.x,
         );
-        console.log(sharedXes, sharedYs);
         for (let sharedX of sharedXes) {
           for (let sharedY of sharedYs) {
             let oppositeCorner = pts.find(
@@ -200,6 +199,7 @@
               let y1 = Math.min(corner.y, oppositeCorner.y);
               let x2 = Math.max(corner.x, oppositeCorner.x);
               let y2 = Math.max(corner.y, oppositeCorner.y);
+
               if (validRect(x1, y1, x2, y2)) {
                 rects.push({ x1, y1, x2, y2 });
                 if (rectFound) {
@@ -213,6 +213,7 @@
         if (!rectFound) {
           console.log("no rect found");
         }
+        break;
       }
 
       // let total = 0;
@@ -228,26 +229,11 @@
       }
 
       function validRect(x1, y1, x2, y2) {
-        /*
-        TODO
-        trace
-          (x1, y1) -> (x1, y2) // top-left down
-          (x2, y1) -> (x2, y2) // top-right down
-          (x1, y1) -> (x2, y1) // top-left right
-          (x1, y2) -> (x2, y2) // bottom-left right
-        paths must not have any breaks in them
-        if a break is detected, return false
-
-        for each point
-        find what line we're on
-        find the next point in our direction
-        if it's not the end of our line, it must be on our line
-        if it's the end of our line, move to the next line
-        do this until we reach our destination
-        */
+        let count = 0;
 
         let curr = { x: x1, y: y1 };
         let dest = { x: x1, y: y2 };
+        console.log('curr:', curr, 'dest:', dest);
         let currSeg = vertSegs.find((seg) => isOnVertSeg(seg, curr));
         if (!currSeg) return false;
         let ptsOnLine = pts
@@ -255,6 +241,11 @@
           .toSorted((a, b) => a.y - b.y);
         let ptIdx = 0;
         while (!ptsEq(curr, dest)) {
+          count++;
+          if (count > 100) {
+            console.log('infinite loop top-left down');
+            return false;
+          }
           // get next point down
           let next = pts[ptIdx];
           if (isOnVertSeg(currSeg, next)) {
@@ -262,7 +253,7 @@
             ptIdx++;
           } else {
             // connect segs
-            let nextSeg = vertSegs.filter(
+            let nextSeg = vertSegs.find(
               (seg) =>
                 (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) &&
                 seg !== currSeg,
@@ -281,12 +272,17 @@
           .toSorted((a, b) => a.y - b.y);
         ptIdx = 0;
         while (!ptsEq(curr, dest)) {
+          count++;
+          if (count > 100) {
+            console.log('infinite loop top-right down');
+            return false;
+          }
           let next = pts[ptIdx];
           if (isOnVertSeg(currSeg, next)) {
             curr = next;
             ptIdx++;
           } else {
-            let nextSeg = vertSegs.filter(
+            let nextSeg = vertSegs.find(
               (seg) =>
                 (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) &&
                 seg !== currSeg,
@@ -305,12 +301,17 @@
           .toSorted((a, b) => a.y - b.y);
         ptIdx = 0;
         while (!ptsEq(curr, dest)) {
+          count++;
+          if (count > 100) {
+            console.log('infinite loop top-left right');
+            return false;
+          }
           let next = pts[ptIdx];
           if (isOnHorizSeg(currSeg, next)) {
             curr = next;
             ptIdx++;
           } else {
-            let nextSeg = horizSegs.filter(
+            let nextSeg = horizSegs.find(
               (seg) =>
                 (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) &&
                 seg !== currSeg,
@@ -329,6 +330,11 @@
           .toSorted((a, b) => a.y - b.y);
         ptIdx = 0;
         while (!ptsEq(curr, dest)) {
+          count++;
+          if (count > 100) {
+            console.log('infinite loop bottom-left right');
+            return false;
+          }
           let next = pts[ptIdx];
           if (isOnHorizSeg(currSeg, next)) {
             curr = next;
