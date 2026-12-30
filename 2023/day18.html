@@ -217,6 +217,8 @@
               if (validRect(x1, y1, x2, y2)) {
                 rects.push({ x1, y1, x2, y2 });
                 if (rectFound) {
+                  ctx.fillStyle = 'limegreen';
+                  ctx.fillRect(corner.x * scale - 2, corner.y * scale - 2, 4, 4);
                   console.log("multiple rects found");
                 }
                 rectFound = true;
