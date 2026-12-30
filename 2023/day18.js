@@ -157,7 +157,7 @@ for (let seg of segments.filter((seg) => seg.outer)) {
 let total = 0;
 console.log('rects:', rects.size);
 rects.forEach(rect => {
-  let [x1, y1, x2, y2] = rect.split(':');
+  let [x1, y1, x2, y2] = rect.split(':').map(num => parseInt(num));
   total += ((x2 - 1) - (x1 + 1)) * ((y2 - 1) - (y1 + 1));
 });
 segments.forEach(
