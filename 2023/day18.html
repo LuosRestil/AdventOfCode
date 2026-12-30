@@ -213,14 +213,17 @@
         if (!rectFound) {
           console.log("no rect found");
         }
-        break;
       }
 
-      // let total = 0;
-      // for (let rect of rects) {
-      //   ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random()*255}, 0.5)`;
-      //   ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-      // }
+      let total = 0;
+      for (let rect of rects) {
+        ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random()*255}, 0.5)`;
+        ctx.fillRect(rect.x1, rect.y1, rect.x2-rect.x1, rect.y2-rect.y1);
+        total += (rect.x2 - rect.x1) * (rect.y2 - rect.y1);
+      }
+      segments.forEach(seg => total += Math.abs(seg.from.x - seg.to.x) + Math.abs(seg.from.y - seg.to.y));
+      total -= pts.length;
+      console.log(total);
 
       function isBetween(x, a, b) {
         let min = Math.min(a, b);
@@ -233,7 +236,7 @@
 
         let curr = { x: x1, y: y1 };
         let dest = { x: x1, y: y2 };
-        console.log('curr:', curr, 'dest:', dest);
+        // console.log('curr:', curr, 'dest:', dest);
         let currSeg = vertSegs.find((seg) => isOnVertSeg(seg, curr));
         if (!currSeg) return false;
         let ptsOnLine = pts
@@ -247,7 +250,7 @@
             return false;
           }
           // get next point down
-          let next = pts[ptIdx];
+          let next = ptsOnLine[ptIdx];
           if (isOnVertSeg(currSeg, next)) {
             curr = next;
             ptIdx++;
@@ -262,6 +265,7 @@
             currSeg = nextSeg;
           }
         }
+        // console.log('pass gate 1');
 
         curr = { x: x2, y: y1 };
         dest = { x: x2, y: y2 };
@@ -277,7 +281,7 @@
             console.log('infinite loop top-right down');
             return false;
           }
-          let next = pts[ptIdx];
+          let next = ptsOnLine[ptIdx];
           if (isOnVertSeg(currSeg, next)) {
             curr = next;
             ptIdx++;
@@ -291,6 +295,7 @@
             currSeg = nextSeg;
           }
         }
+        // console.log('pass gate 2');
 
         curr = { x: x1, y: y1 };
         dest = { x: x2, y: y1 };
@@ -298,7 +303,7 @@
         if (!currSeg) return false;
         ptsOnLine = pts
           .filter((pt) => pt.y === curr.y && pt.x > curr.x)
-          .toSorted((a, b) => a.y - b.y);
+          .toSorted((a, b) => a.x - b.x);
         ptIdx = 0;
         while (!ptsEq(curr, dest)) {
           count++;
@@ -306,7 +311,7 @@
             console.log('infinite loop top-left right');
             return false;
           }
-          let next = pts[ptIdx];
+          let next = ptsOnLine[ptIdx];
           if (isOnHorizSeg(currSeg, next)) {
             curr = next;
             ptIdx++;
@@ -320,14 +325,21 @@
             currSeg = nextSeg;
           }
         }
+        // console.log('pass gate 3');
 
         curr = { x: x1, y: y2 };
         dest = { x: x2, y: y2 };
         currSeg = horizSegs.find((seg) => isOnHorizSeg(seg, curr));
-        if (!currSeg) return false;
+        // console.log('curr, dest, currSeg');
+        // console.log(curr, dest, currSeg);
+        if (!currSeg) {
+          // console.log('no curr seg');
+          return false;
+        }
         ptsOnLine = pts
           .filter((pt) => pt.y === curr.y && pt.x > curr.x)
-          .toSorted((a, b) => a.y - b.y);
+          .toSorted((a, b) => a.x - b.x);
+        // console.log(ptsOnLine);
         ptIdx = 0;
         while (!ptsEq(curr, dest)) {
           count++;
@@ -335,20 +347,23 @@
             console.log('infinite loop bottom-left right');
             return false;
           }
-          let next = pts[ptIdx];
+          let next = ptsOnLine[ptIdx];
           if (isOnHorizSeg(currSeg, next)) {
             curr = next;
             ptIdx++;
           } else {
-            let nextSeg = horizSegs.filter(
+            let nextSeg = horizSegs.find(
               (seg) =>
                 (ptsEq(curr, seg.from) || ptsEq(curr, seg.to)) &&
                 seg !== currSeg,
             );
-            if (!nextSeg) return false;
+            if (!nextSeg) {
+              return false;
+            }
             currSeg = nextSeg;
           }
         }
+        // console.log('pass gate 4');
 
         return true;
       }
