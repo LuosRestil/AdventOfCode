@@ -166,8 +166,8 @@ segments.forEach(
       Math.abs(seg.from.x - seg.to.x) + Math.abs(seg.from.y - seg.to.y)),
 );
 total -= pts.length;
-console.log(total);
-console.log(952408144115);
+console.log(total, 'actual');
+console.log(952408144115, 'expected');
 
 function isBetween(x, a, b) {
   let min = Math.min(a, b);
