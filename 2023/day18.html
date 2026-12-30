@@ -26,7 +26,7 @@
   <body>
     <canvas></canvas>
     <script type="module">
-      let infile = "day18sample.txt";
+      let infile = "day18.txt";
       let res = await fetch(`inputs/${infile}`);
       let text = await res.text();
       let input = text.split("\n");
@@ -41,18 +41,23 @@
       let ctx = canvas.getContext("2d");
       ctx.scale(devicePixelRatio, devicePixelRatio);
 
+      const scale = 1 / 17000;
+      const offsetX = 200;
+      const offsetY = 700;
+      ctx.translate(offsetX, offsetY);
+
       let dirs = [
         { x: 1, y: 0 },
         { x: 0, y: 1 },
         { x: -1, y: 0 },
         { x: 0, y: -1 },
       ];
-      let curr = { x: width / 3, y: 10 };
+      let curr = { x: 0, y: 0 };
       const segments = [];
       const pts = [];
       for (let line of input) {
         let dist =
-          parseInt(line.slice(line.length - 7, line.length - 2), 16) / 2000;
+          parseInt(line.slice(line.length - 7, line.length - 2), 16);
         let dirIdx = parseInt(line.at(-2));
         let dir = dirs[dirIdx];
         let next = { x: curr.x + dir.x * dist, y: curr.y + dir.y * dist };
@@ -67,6 +72,16 @@
       let horizSegs = segments
         .filter((seg) => seg.dirIdx === 0 || seg.dirIdx === 2)
         .toSorted((a, b) => a.from.y - b.from.y);
+
+      // background
+      ctx.fillStyle = "#FCF5E5";
+      ctx.fillRect(-offsetX, -offsetY, width, height);
+
+      ctx.fillStyle = "dodgerblue";
+      ctx.fillRect(segments[0].from.x * scale - 2, segments[0].from.y * scale - 2, 4, 4);
+      ctx.fillStyle = "rebeccapurple";
+      ctx.fillRect(segments[631].from.x - 2 * scale, segments[631].from.y * scale - 2, 4, 4);
+      console.log(segments.length);
 
       for (let i = 0; i < segments.length; i++) {
         const segment = segments[i];
@@ -90,6 +105,7 @@
               };
               segments.push(newSeg);
               horizSegs.push(newSeg);
+              horizSegs.sort((a, b) => a.from.y - b.from.y);
               pts.push(newSeg.to);
               break;
             }
@@ -109,6 +125,7 @@
               };
               segments.push(newSeg);
               horizSegs.push(newSeg);
+              horizSegs.sort((a, b) => a.from.y - b.from.y);
               pts.push(newSeg.to);
               break;
             }
@@ -128,6 +145,7 @@
               };
               segments.push(newSeg);
               vertSegs.push(newSeg);
+              vertSegs.sort((a, b) => a.from.x - b.from.x);
               pts.push(newSeg.to);
               break;
             }
@@ -147,6 +165,7 @@
               };
               segments.push(newSeg);
               vertSegs.push(newSeg);
+              vertSegs.sort((a, b) => a.from.x - b.from.x);
               pts.push(newSeg.to);
               break;
             }
@@ -154,28 +173,23 @@
         }
       }
 
-      // background
-      ctx.fillStyle = "#FCF5E5";
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.fillStyle = "dodgerblue";
-      ctx.fillRect(segments[0].from.x - 2, segments[0].from.y - 2, 4, 4);
 
       // lines
       for (let segment of segments) {
+        // if (!segment.outer) continue;
         ctx.strokeStyle = segment.outer ? "rgb(40, 40, 50)" : "red";
         ctx.beginPath();
-        ctx.moveTo(segment.from.x, segment.from.y);
-        ctx.lineTo(segment.to.x, segment.to.y);
+        ctx.moveTo(segment.from.x * scale, segment.from.y * scale);
+        ctx.lineTo(segment.to.x * scale, segment.to.y * scale);
         ctx.stroke();
       }
 
       // pts
       for (let pt of pts) {
-        ctx.fillStyle = "green";
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
-        ctx.fill();
+        // ctx.fillStyle = "green";
+        // ctx.beginPath();
+        // ctx.arc(pt.x * scale, pt.y * scale, 2, 0, Math.PI * 2);
+        // ctx.fill();
       }
 
       // find rects
@@ -217,8 +231,8 @@
 
       let total = 0;
       for (let rect of rects) {
-        ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random()*255}, 0.5)`;
-        ctx.fillRect(rect.x1, rect.y1, rect.x2-rect.x1, rect.y2-rect.y1);
+        ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random()*255}, 0.3)`;
+        ctx.fillRect(rect.x1 * scale, rect.y1 * scale, (rect.x2-rect.x1) * scale, (rect.y2-rect.y1) * scale);
         total += (rect.x2 - rect.x1) * (rect.y2 - rect.y1);
       }
       segments.forEach(seg => total += Math.abs(seg.from.x - seg.to.x) + Math.abs(seg.from.y - seg.to.y));

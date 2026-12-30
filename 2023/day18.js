@@ -3,7 +3,7 @@ import path from "node:path";
 
 console.time();
 
-const filename = "day18sample.txt";
+const filename = "day18.txt";
 
 const input = fs
   .readFileSync(path.join(import.meta.dirname, "inputs", filename), "utf-8")
@@ -57,6 +57,7 @@ for (let i = 0; i < segments.length; i++) {
         };
         segments.push(newSeg);
         horizSegs.push(newSeg);
+        horizSegs.sort((a, b) => a.from.y - b.from.y);
         pts.push(newSeg.to);
         break;
       }
@@ -76,6 +77,7 @@ for (let i = 0; i < segments.length; i++) {
         };
         segments.push(newSeg);
         horizSegs.push(newSeg);
+        horizSegs.sort((a, b) => a.from.y - b.from.y);
         pts.push(newSeg.to);
         break;
       }
@@ -95,6 +97,7 @@ for (let i = 0; i < segments.length; i++) {
         };
         segments.push(newSeg);
         vertSegs.push(newSeg);
+        vertSegs.sort((a, b) => a.from.x - b.from.x);
         pts.push(newSeg.to);
         break;
       }
@@ -114,6 +117,7 @@ for (let i = 0; i < segments.length; i++) {
         };
         segments.push(newSeg);
         vertSegs.push(newSeg);
+        vertSegs.sort((a, b) => a.from.x - b.from.x);
         pts.push(newSeg.to);
         break;
       }
@@ -155,19 +159,20 @@ for (let seg of segments.filter((seg) => seg.outer)) {
 }
 
 let total = 0;
-console.log('rects:', rects.size);
-rects.forEach(rect => {
-  let [x1, y1, x2, y2] = rect.split(':').map(num => parseInt(num));
-  total += ((x2 - 1) - (x1 + 1)) * ((y2 - 1) - (y1 + 1));
+rects.forEach((rect) => {
+  let [x1, y1, x2, y2] = rect.split(":").map((num) => parseInt(num));
+  let width = x2 - x1 - 1;
+  let height = y2 - y1 - 1;
+  total += width * height;
 });
 segments.forEach(
   (seg) =>
     (total +=
       Math.abs(seg.from.x - seg.to.x) + Math.abs(seg.from.y - seg.to.y)),
 );
-total -= pts.length;
-console.log(total, 'actual');
-console.log(952408144115, 'expected');
+total -= segments.filter(seg => !seg.outer).length;
+console.log(total);
+// 60955414918831 too low
 
 function isBetween(x, a, b) {
   let min = Math.min(a, b);
