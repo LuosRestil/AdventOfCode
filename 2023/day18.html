@@ -41,9 +41,11 @@
       let ctx = canvas.getContext("2d");
       ctx.scale(devicePixelRatio, devicePixelRatio);
 
+      let mode = 0;
+
       // pt 2
       const scale = 1 / 17000;
-      const offsetX = 200;
+      const offsetX = 350;
       const offsetY = 700;
 
       // pt 1
@@ -84,41 +86,11 @@
         .filter((seg) => seg.dirIdx === 0 || seg.dirIdx === 2)
         .toSorted((a, b) => a.from.y - b.from.y);
 
-      // background
-      ctx.fillStyle = "#FCF5E5";
-      ctx.fillRect(-offsetX, -offsetY, width, height);
-
-      ctx.fillStyle = "dodgerblue";
-      ctx.fillRect(
-        segments[0].from.x * scale - 2,
-        segments[0].from.y * scale - 2,
-        4,
-        4,
-      );
-
       createHorizontalSegments();
       createVerticalSegments();
 
       makeSegsUnique();
       makePtsUnique();
-
-      // lines
-      for (let segment of segments) {
-        // if (!segment.outer) continue;
-        ctx.strokeStyle = segment.outer ? "rgb(40, 40, 50)" : "red";
-        ctx.beginPath();
-        ctx.moveTo(segment.from.x * scale, segment.from.y * scale);
-        ctx.lineTo(segment.to.x * scale, segment.to.y * scale);
-        ctx.stroke();
-      }
-
-      // pts
-      for (let pt of pts) {
-        ctx.fillStyle = "green";
-        ctx.beginPath();
-        ctx.arc(pt.x * scale, pt.y * scale, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
 
       // find rects
       let rects = [];
@@ -174,13 +146,6 @@
 
       let fill = 0;
       for (let rect of rects) {
-        ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.3)`;
-        ctx.fillRect(
-          rect.x1 * scale,
-          rect.y1 * scale,
-          (rect.x2 - rect.x1) * scale,
-          (rect.y2 - rect.y1) * scale,
-        );
         let area = (rect.x2 - rect.x1 + 1) * (rect.y2 - rect.y1 + 1);
         let perimeterTopBottom = rect.x2 - rect.x1 + 1;
         let perimeterSides = rect.y2 - rect.y1 + 1 - 2;
@@ -197,12 +162,69 @@
 
       let ptUses = 0;
       for (let pt of pts) {
-        let vert = vertSegs.filter(seg => pt.x === seg.from.x && isBetween(pt.y, seg.from.y, seg.to.y));
-        let horiz = horizSegs.filter(seg => pt.y === seg.from.y && isBetween(pt.x, seg.from.x, seg.to.x));
+        let vert = vertSegs.filter(
+          (seg) => pt.x === seg.from.x && isBetween(pt.y, seg.from.y, seg.to.y),
+        );
+        let horiz = horizSegs.filter(
+          (seg) => pt.y === seg.from.y && isBetween(pt.x, seg.from.x, seg.to.x),
+        );
         ptUses += vert.length + horiz.length;
       }
 
-      console.log('ans:', fill + perimeters - ptUses + pts.length);
+      console.log("ans:", fill + perimeters - ptUses + pts.length);
+
+      draw();
+
+      document.addEventListener("keyup", (evt) => {
+        mode = (mode + 1) % 4;
+        draw();
+      });
+
+      function draw() {
+        // background
+        ctx.fillStyle = "#FCF5E5";
+        ctx.fillRect(-offsetX, -offsetY, width, height);
+
+        ctx.fillStyle = "dodgerblue";
+        ctx.fillRect(
+          segments[0].from.x * scale - 2,
+          segments[0].from.y * scale - 2,
+          4,
+          4,
+        );
+
+        // lines
+        for (let segment of segments) {
+          if (mode === 0 && !segment.outer) continue;
+          // if (!segment.outer) continue;
+          ctx.strokeStyle = segment.outer ? "rgb(40, 40, 50)" : "red";
+          ctx.beginPath();
+          ctx.moveTo(segment.from.x * scale, segment.from.y * scale);
+          ctx.lineTo(segment.to.x * scale, segment.to.y * scale);
+          ctx.stroke();
+        }
+
+        // pts
+        if (mode < 2) return;
+        for (let pt of pts) {
+          ctx.fillStyle = "green";
+          ctx.beginPath();
+          ctx.arc(pt.x * scale, pt.y * scale, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // rects
+        if (mode < 3) return;
+        for (let rect of rects) {
+          ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.3)`;
+          ctx.fillRect(
+            rect.x1 * scale,
+            rect.y1 * scale,
+            (rect.x2 - rect.x1) * scale,
+            (rect.y2 - rect.y1) * scale,
+          );
+        }
+      }
 
       function createHorizontalSegments() {
         let segs = segments.filter((seg) => seg.outer);
@@ -455,9 +477,15 @@
       }
 
       function makeSegsUnique() {
-        segments = [... new Set(segments.map(seg => keyifySeg(seg)))].map(seg => unkeyifySeg(seg));
-        vertSegs = [... new Set(vertSegs.map(seg => keyifySeg(seg)))].map(seg => unkeyifySeg(seg));
-        horizSegs = [... new Set(horizSegs.map(seg => keyifySeg(seg)))].map(seg => unkeyifySeg(seg));
+        segments = [...new Set(segments.map((seg) => keyifySeg(seg)))].map(
+          (seg) => unkeyifySeg(seg),
+        );
+        vertSegs = [...new Set(vertSegs.map((seg) => keyifySeg(seg)))].map(
+          (seg) => unkeyifySeg(seg),
+        );
+        horizSegs = [...new Set(horizSegs.map((seg) => keyifySeg(seg)))].map(
+          (seg) => unkeyifySeg(seg),
+        );
       }
 
       function makePtsUnique() {
