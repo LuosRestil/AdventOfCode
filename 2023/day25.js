@@ -12,7 +12,7 @@ if (isMainThread) {
   console.time();
 
 
-  const filename = "day25sample.txt";
+  const filename = "day25.txt";
 
   let lines = fs
     .readFileSync(path.join(import.meta.dirname, "inputs", filename), "utf-8")
