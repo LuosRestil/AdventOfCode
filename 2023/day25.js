@@ -25,19 +25,64 @@ for (let key in graph) {
   graph[key].sort();
 }
 
-let connections = new Set();
+let keys = Object.keys(graph);
+let uniqueConnections = new Set();
 for (let key in graph) {
-  for (let connection of graph[key]) {
-    let connStr = [key,connection].toSorted().join(':');
-    connections.add(connStr);
+  for (let neighbor of graph[key]) {
+    uniqueConnections.add([key, neighbor].toSorted().join(":"));
   }
 }
-console.log(connections.size, connections.size ** 3);
+let connections = [...uniqueConnections].map((conn) => conn.split(":"));
 
-let total = 0;
-for (let i = 0; i < connections.size ** 3; i++) {
-  total++;
+let toCut = findConnectionsToCut();
+
+let sizes = new Set();
+for (let key of keys) {
+  sizes.add(
+    bfs(key, {
+      [connections[toCut[0]][0]]: connections[toCut[0]][1],
+      [connections[toCut[1]][0]]: connections[toCut[1]][1],
+      [connections[toCut[2]][0]]: connections[toCut[2]][1],
+    }),
+  );
 }
-console.log('done');
+sizes = [...sizes];
+console.log(sizes[0] * sizes[1]);
+
+function findConnectionsToCut() {
+  for (let i = 0; i < connections.length - 2; i++) {
+    for (let j = i + 1; j < connections.length - 1; j++) {
+      for (let k = j + 1; k < connections.length; k++) {
+        let groupSize = bfs(keys[0], {
+          [connections[i][0]]: connections[i][1],
+          [connections[j][0]]: connections[j][1],
+          [connections[k][0]]: connections[k][1],
+        });
+        if (groupSize !== keys.length) {
+          return [i, j, k];
+        }
+      }
+    }
+  }
+}
 
 console.timeEnd();
+
+function bfs(start, toSkip) {
+  let queue = [start];
+  let seen = new Set([start]);
+  while (queue.length) {
+    let curr = queue.pop();
+    for (let connection of graph[curr]) {
+      if (
+        toSkip[curr] === connection ||
+        toSkip[connection] === curr ||
+        seen.has(connection)
+      )
+        continue;
+      queue.push(connection);
+      seen.add(connection);
+    }
+  }
+  return seen.size;
+}
