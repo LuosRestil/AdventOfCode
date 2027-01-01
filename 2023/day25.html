@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Template</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgb(30, 30, 30);
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script type="module">
+      let infile = "day25sample.txt";
+      let res = await fetch(`inputs/${infile}`);
+      let text = await res.text();
+      let lines = text.split("\n");
+
+      let graph = {};
+      for (let line of lines) {
+        let lr = line.split(": ");
+        let l = lr[0];
+        let r = lr[1].split(" ");
+        if (!graph[l]) graph[l] = [];
+        for (let comp of r) {
+          if (!graph[comp]) graph[comp] = [];
+          graph[l].push(comp);
+          graph[comp].push(l);
+        }
+      }
+
+      let canvas = document.querySelector("canvas");
+      canvas.width = window.innerWidth * window.devicePixelRatio;
+      canvas.height = window.innerHeight * window.devicePixelRatio;
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      let ctx = canvas.getContext("2d");
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+
+      let nodesKey = "aoc2023day25nodes";
+      let nodesStr = localStorage.getItem(nodesKey);
+      let nodes;
+      if (nodesStr) {
+        nodes = JSON.parse(nodesStr);
+      } else {
+        nodes = {};
+        for (let key in graph) {
+          nodes[key] = { x: Math.random() * width, y: Math.random() * height };
+        }
+      }
+
+      let selected = null;
+      let offset = null;
+      let nodeRadius = 20;
+
+      document.addEventListener("mousedown", (evt) => {
+        for (let key in nodes) {
+          let node = nodes[key];
+          let mouse = { x: evt.clientX, y: evt.clientY };
+          let xDist = mouse.x - node.x;
+          let yDist = mouse.y - node.y;
+          let dist = Math.sqrt(xDist * xDist + yDist * yDist);
+          if (dist < nodeRadius) {
+            selected = nodes[key];
+            offset = {x: node.x - mouse.x, y: node.y - mouse.y}
+          }
+        }
+      });
+      document.addEventListener("mousemove", (evt) => {
+        if (!selected) return;
+        selected.x = evt.clientX + offset.x;
+        selected.y = evt.clientY + offset.y;
+      });
+      document.addEventListener("mouseup", (evt) => {
+        selected = null;
+        offset = null;
+        localStorage.setItem(nodesKey, JSON.stringify(nodes));
+      });
+      document.addEventListener('keyup', (evt) => {
+        if (evt.key === 'r') localStorage.removeItem(nodesKey);
+      })
+
+      loop();
+
+      function loop() {
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      function draw() {
+        ctx.fillStyle = "#FCF5E5";
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = "rgb(40, 40, 50)";
+        ctx.lineWidth = 3;
+        for (let key in nodes) {
+          let connections = graph[key];
+          for (let connection of connections) {
+            ctx.beginPath();
+            ctx.moveTo(nodes[key].x, nodes[key].y);
+            ctx.lineTo(nodes[connection].x, nodes[connection].y);
+            ctx.stroke();
+          }
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 18px monospace";
+        for (let key in nodes) {
+          ctx.fillStyle = "dodgerblue";
+          ctx.beginPath();
+          ctx.arc(nodes[key].x, nodes[key].y, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "white";
+          ctx.fillText(key, nodes[key].x, nodes[key].y);
+        }
+      }
+    </script>
+  </body>
+</html>

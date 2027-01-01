@@ -9,30 +9,35 @@ let lines = fs
   .readFileSync(path.join(import.meta.dirname, "inputs", filename), "utf-8")
   .split("\n");
 
-let components = new Set();
+let graph = {};
 for (let line of lines) {
   let lr = line.split(": ");
   let l = lr[0];
-  let r = lr[1].split(' ');
-  components.add(l);
+  let r = lr[1].split(" ");
+  if (!graph[l]) graph[l] = [];
   for (let comp of r) {
-    components.add(comp);
+    if (!graph[comp]) graph[comp] = [];
+    graph[l].push(comp);
+    graph[comp].push(l);
   }
 }
-let combinations = [];
+for (let key in graph) {
+  graph[key].sort();
+}
 
-for (let i = 0; i < combinations.length - 2; i++) {
-  for (let j = i + 1; j < combinations.length - 1; j++) {
-    for (let k = j + 1; k < combinations.length; k++) {
-      // copy map, remove connections
-    }
+let connections = new Set();
+for (let key in graph) {
+  for (let connection of graph[key]) {
+    let connStr = [key,connection].toSorted().join(':');
+    connections.add(connStr);
   }
 }
+console.log(connections.size, connections.size ** 3);
 
 let total = 0;
-for (let i = 0; i < combinations; i++) {
+for (let i = 0; i < connections.size ** 3; i++) {
   total++;
 }
-console.log(total);
+console.log('done');
 
 console.timeEnd();
