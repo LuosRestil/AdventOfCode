@@ -31,5 +31,6 @@ if (isMainThread) {
   parentPort.on("message", (data) => {
     const res = data.reduce((acc, curr) => acc + curr, 0);
     parentPort.postMessage(res);
+    process.exit(0);
   });
 }
