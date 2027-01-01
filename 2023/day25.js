@@ -11,7 +11,6 @@ import {
 if (isMainThread) {
   console.time();
 
-
   const filename = "day25.txt";
 
   let lines = fs
